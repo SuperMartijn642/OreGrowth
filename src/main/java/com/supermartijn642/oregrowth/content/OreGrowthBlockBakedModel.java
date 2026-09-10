@@ -169,7 +169,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
 
         // Push a transform which changes the quad's uv and material
         TextureAtlasSprite newSprite = material.sprite;
-        boolean shading = material.shading;
+        Direction shadeDirectionOverride = material.shadeDirectionOverride;
         boolean emissive = material.emissive;
         TriState ambientOcclusion = material.ambientOcclusion;
         emitter.pushTransform(quad -> {
@@ -179,7 +179,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
                     newSprite.getU0() + (quad.u(i) - originalSprite.getU0()) / (originalSprite.getU1() - originalSprite.getU0()) * (newSprite.getU1() - newSprite.getU0()),
                     newSprite.getV0() + (quad.v(i) - originalSprite.getV0()) / (originalSprite.getV1() - originalSprite.getV0()) * (newSprite.getV1() - newSprite.getV0())
                 );
-                quad.diffuseShade(shading);
+                quad.shadeDirectionOverride(shadeDirectionOverride);
                 quad.emissive(emissive);
                 quad.ambientOcclusion(ambientOcclusion);
             }
@@ -206,7 +206,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
         SpriteFinder spriteFinder = ClientUtils.getMinecraft().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).spriteFinder();
         emitter.pushTransform(quad -> {
             TextureAtlasSprite sprite = spriteFinder.find(quad);
-            materials.compute(sprite, (s, pair) -> pair == null ? Pair.of(1, new MaterialEntry(s, quad.diffuseShade(), quad.emissive(), quad.ambientOcclusion())) : pair.mapLeft(i -> i + 1));
+            materials.compute(sprite, (s, pair) -> pair == null ? Pair.of(1, new MaterialEntry(s, quad.shadeDirectionOverride(), quad.emissive(), quad.ambientOcclusion())) : pair.mapLeft(i -> i + 1));
             // Cancel all quads
             return false;
         });
@@ -299,6 +299,6 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
         return this.original.hasMaterialFlag(flag);
     }
 
-    private record MaterialEntry(TextureAtlasSprite sprite, boolean shading, boolean emissive, TriState ambientOcclusion) {
+    private record MaterialEntry(TextureAtlasSprite sprite, @Nullable Direction shadeDirectionOverride, boolean emissive, TriState ambientOcclusion) {
     }
 }
