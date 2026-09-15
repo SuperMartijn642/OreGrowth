@@ -222,7 +222,7 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
                 poseStack.translate(30, 25, 150 + offset);
                 poseStack.scale(1.85f, 1.85f, 1.85f);
                 poseStack.scale(16, -16, 16);
-                poseStack.mulPose(new Quaternionf().rotationXYZ(30 * ((float)Math.PI / 180), 225 * ((float)Math.PI / 180), 0 * ((float)Math.PI / 180)));
+                poseStack.rotate(new Quaternionf().rotationXYZ(30 * ((float)Math.PI / 180), 225 * ((float)Math.PI / 180), 0 * ((float)Math.PI / 180)));
                 poseStack.scale(0.625f, 0.625f, 0.625f);
                 blockRenderState.submit(poseStack, output, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();

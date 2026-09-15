@@ -7,6 +7,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.item.*;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ItemOwner;
@@ -66,7 +67,7 @@ public class OreGrowthBlockItemModel implements ItemModel {
         this.random.setSeed(k);
         OreGrowthClient.itemModel.collectParts(this.random, parts);
         boolean animated = false;
-        List<BakedQuad> quads = layer.prepareQuadList();
+        List<BakedQuad> quads = new ArrayList<>();
         for(BlockStateModelPart part : parts){
             for(Direction cullDirection : OreGrowthBlockBakedModel.MODEL_DIRECTIONS){
                 for(BakedQuad quad : part.getQuads(cullDirection)){
@@ -76,6 +77,7 @@ public class OreGrowthBlockItemModel implements ItemModel {
                 }
             }
         }
+        layer.setQuads(ItemQuads.split(quads));
         if(animated)
             renderState.setAnimated();
         Block base = OreGrowthClient.itemModel.getItemBaseBlockContext();

@@ -111,7 +111,7 @@ public class OreGrowthBlockBakedModel implements DynamicBlockStateModel {
                     .forEach(quad -> {
                         BakedQuad.MaterialInfo materialInfo = quad.materialInfo();
                         TextureAtlasSprite sprite = materialInfo.sprite();
-                        Holder<Integer> count = spriteCounts.computeIfAbsent(sprite, s -> Pair.of(new Holder<>(0), new MaterialEntry(sprite, materialInfo.shade(), materialInfo.lightEmission(), part.ambientOcclusion()))).left();
+                        Holder<Integer> count = spriteCounts.computeIfAbsent(sprite, s -> Pair.of(new Holder<>(0), new MaterialEntry(sprite, materialInfo.shadeDirectionOverride(), materialInfo.lightEmission(), part.ambientOcclusion()))).left();
                         count.set(count.get() + 1);
                     });
             }
@@ -196,8 +196,10 @@ public class OreGrowthBlockBakedModel implements DynamicBlockStateModel {
                 newSprite,
                 ChunkSectionLayer.byTransparency(newSprite.transparency()),
                 newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet(),
+                newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemGlintSheet() : Sheets.cutoutBlockItemGlintSheet(),
+                newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemGlintSpecialSheet() : Sheets.cutoutBlockItemGlintSpecialSheet(),
                 quad.materialInfo().tintIndex(),
-                material.shading,
+                material.shadeDirectionOverride,
                 material.lightEmission,
                 material.ambientOcclusion == TriState.DEFAULT ? quad.materialInfo().ambientOcclusion() : material.ambientOcclusion == TriState.TRUE
             )
@@ -267,6 +269,6 @@ public class OreGrowthBlockBakedModel implements DynamicBlockStateModel {
         return this.original.hasMaterialFlag(flag);
     }
 
-    private record MaterialEntry(TextureAtlasSprite sprite, boolean shading, int lightEmission, TriState ambientOcclusion) {
+    private record MaterialEntry(TextureAtlasSprite sprite, @Nullable Direction shadeDirectionOverride, int lightEmission, TriState ambientOcclusion) {
     }
 }

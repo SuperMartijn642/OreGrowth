@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class RecipeManagerMixin {
 
     @Inject(
-        method = "apply",
+        method = "finalizeRecipeLoading",
         at = @At("HEAD")
     )
-    private void apply(CallbackInfo ci){
+    private void finalizeRecipeLoading(CallbackInfo ci){
         //noinspection DataFlowIssue
         OreGrowthRecipeManager.get(false).reloadRecipes((RecipeManager)(Object)this);
     }
