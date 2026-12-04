@@ -305,7 +305,7 @@ public class OreGrowthBlock extends BaseBlock implements SimpleWaterloggedBlock 
 
     @Override
     public @Nullable PushReaction getPistonPushReaction(BlockState state){
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
     public enum HarvestTool implements StringRepresentable {

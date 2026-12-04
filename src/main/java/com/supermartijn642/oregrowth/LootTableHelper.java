@@ -22,10 +22,11 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.*;
 import net.minecraft.world.level.storage.loot.predicates.*;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -73,18 +74,18 @@ public class LootTableHelper {
     }
 
     public static List<LootEntry> entriesInTable(Identifier tableIdentifier, Function<Identifier,LootTable> lookup){
-        return entriesInTable(lookup.apply(tableIdentifier), lookup);
+        return entriesInTable(lookup.apply(tableIdentifier));
     }
 
-    private static List<LootEntry> entriesInTable(LootTable table, Function<Identifier,LootTable> lookup){
+    private static List<LootEntry> entriesInTable(LootTable table){
         List<LootEntry> items = new ArrayList<>();
         // Extract the entries from each pool
         for(LootPool pool : table.pools){
             // To calculate the chance of getting an entry, use the average number of rolls
-            float rolls = averageValue(pool.rolls); // Assume luck is 0
+            float rolls = averageValue(pool.rolls.value()); // Assume luck is 0
             int totalWeight = pool.entries.stream().mapToInt(LootTableHelper::containerWeight).sum();
             pool.entries.stream()
-                .flatMap(container -> itemsFromContainer(container, totalWeight, lookup)) // The chance for items in a container is the container's weight / total weight
+                .flatMap(container -> itemsFromContainer(container, totalWeight)) // The chance for items in a container is the container's weight / total weight
                 .map(entry -> entry.withChance(1 - Math.pow(1 - entry.chance, rolls))) // (1 - entry chance)^rolls gives chance of not getting item, then simply take 1 - that
                 .forEach(items::add);
         }
@@ -98,8 +99,8 @@ public class LootTableHelper {
     }
 
     private static int containerWeight(LootPoolEntryContainer container){
-        if(container instanceof LootPoolSingletonContainer)
-            return ((LootPoolSingletonContainer)container).weight;
+        if(container instanceof SingleEntryContainerBase)
+            return ((SingleEntryContainerBase)container).weight;
         if(container instanceof AlternativesEntry)
             return ((AlternativesEntry)container).children.stream().mapToInt(LootTableHelper::containerWeight).max().orElse(0);
         if(container instanceof EntryGroup)
@@ -109,30 +110,30 @@ public class LootTableHelper {
         return 1;
     }
 
-    private static Stream<LootEntry> itemsFromContainer(LootPoolEntryContainer container, int totalWeight, Function<Identifier,LootTable> lookup){
-        List<LootEntryConditions> conditions = container.conditions.stream().map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
+    private static Stream<LootEntry> itemsFromContainer(LootPoolEntryContainer container, int totalWeight){
+        List<LootEntryConditions> conditions = container.condition.stream().map(Holder::value).map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
         if(container instanceof AlternativesEntry){
             MutableComponent not = TextComponents.translation("oregrowth.jei_category.conditions.none_of").get();
             Collection<LootEntryConditions> previousConditions = new LinkedHashSet<>();
             List<LootEntry> entries = new ArrayList<>();
             for(LootPoolEntryContainer child : ((AlternativesEntry)container).children){
-                Stream<LootEntry> stream = itemsFromContainer(child, totalWeight, lookup);
+                Stream<LootEntry> stream = itemsFromContainer(child, totalWeight);
                 if(!previousConditions.isEmpty())
                     stream = stream.map(entry -> entry.prependConditions(Stream.concat(conditions.stream(), Stream.of(new LootEntryConditions(not, new ArrayList<>(previousConditions)))), conditions.size() + 1));
                 stream.forEach(entries::add);
-                child.conditions.stream().map(LootTableHelper::formatCondition).filter(Objects::nonNull).forEach(previousConditions::add);
+                child.condition.stream().map(Holder::value).map(LootTableHelper::formatCondition).filter(Objects::nonNull).forEach(previousConditions::add);
             }
             return entries.stream();
         }
         if(container instanceof EntryGroup){
             return ((EntryGroup)container).children.stream()
-                .flatMap(c -> itemsFromContainer(c, totalWeight, lookup))
+                .flatMap(c -> itemsFromContainer(c, totalWeight))
                 .map(entry -> entry.prependConditions(conditions.stream(), conditions.size()));
         }
         if(container instanceof SequentialEntry){
             Collection<LootEntryConditions> previousConditions = new LinkedHashSet<>();
             return ((SequentialEntry)container).children.stream()
-                .flatMap(c -> itemsFromContainer(c, totalWeight, lookup))
+                .flatMap(c -> itemsFromContainer(c, totalWeight))
                 .map(entry -> {
                     LootEntry newEntry = entry.prependConditions(Stream.concat(conditions.stream(), previousConditions.stream()), conditions.size() + previousConditions.size());
                     previousConditions.addAll(entry.conditions);
@@ -142,13 +143,13 @@ public class LootTableHelper {
         if(container instanceof LootItem)
             return Stream.of(new LootEntry(new ItemStack(((LootItem)container).item), (double)((LootItem)container).weight / totalWeight, conditions));
         if(container instanceof NestedLootTable)
-            return entriesInTable(((NestedLootTable)container).contents.map(key -> lookup.apply(key.identifier()), Function.identity()), lookup).stream().map(entry -> entry.withChance(entry.chance * ((NestedLootTable)container).weight / totalWeight).prependConditions(conditions.stream(), conditions.size()));
+            return ((NestedLootTable)container).value.stream().map(Holder::value).map(LootTableHelper::entriesInTable).flatMap(List::stream).map(entry -> entry.withChance(entry.chance * ((NestedLootTable)container).weight / totalWeight).prependConditions(conditions.stream(), conditions.size()));
         return Stream.empty();
     }
 
     private static LootEntryConditions formatCondition(LootItemCondition condition){
         if(condition instanceof AllOfCondition){
-            List<LootEntryConditions> subs = ((AllOfCondition)condition).terms.stream().map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
+            List<LootEntryConditions> subs = ((AllOfCondition)condition).terms.stream().map(Holder::value).map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
             if(subs.isEmpty())
                 return null;
             if(subs.size() == 1)
@@ -156,7 +157,7 @@ public class LootTableHelper {
             return new LootEntryConditions(TextComponents.translation("oregrowth.jei_category.conditions.all_of").get(), subs);
         }
         if(condition instanceof AnyOfCondition){
-            List<LootEntryConditions> subs = ((AnyOfCondition)condition).terms.stream().map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
+            List<LootEntryConditions> subs = ((AnyOfCondition)condition).terms.stream().map(Holder::value).map(LootTableHelper::formatCondition).filter(Objects::nonNull).toList();
             if(subs.isEmpty())
                 return new LootEntryConditions(TextComponents.translation("oregrowth.jei_category.conditions.never").get(), List.of());
             if(subs.size() == 1)
@@ -164,7 +165,7 @@ public class LootTableHelper {
             return new LootEntryConditions(TextComponents.translation("oregrowth.jei_category.conditions.any_of").get(), subs);
         }
         if(condition instanceof InvertedLootItemCondition){
-            LootEntryConditions sub = formatCondition(((InvertedLootItemCondition)condition).term());
+            LootEntryConditions sub = formatCondition(((InvertedLootItemCondition)condition).term().value());
             if(sub == null)
                 return null;
             return new LootEntryConditions(TextComponents.translation("oregrowth.jei_category.conditions.not").get(), List.of(sub));
@@ -256,13 +257,21 @@ public class LootTableHelper {
         return enchantments;
     }
 
-    private static float averageValue(NumberProvider provider){
+    private static float averageValue(ContextIntProvider provider){
         if(provider instanceof BinomialDistributionGenerator)
-            return averageValue(((BinomialDistributionGenerator)provider).n()) * averageValue(((BinomialDistributionGenerator)provider).p());
+            return averageValue(((BinomialDistributionGenerator)provider).n().value()) * averageValue(((BinomialDistributionGenerator)provider).p().value());
         if(provider instanceof ConstantValue)
             return ((ConstantValue)provider).value();
         if(provider instanceof UniformGenerator)
-            return (averageValue(((UniformGenerator)provider).min()) + averageValue(((UniformGenerator)provider).max())) / 2;
+            return (averageValue(((UniformGenerator)provider).min().value()) + averageValue(((UniformGenerator)provider).max().value())) / 2;
+        return -1;
+    }
+
+    private static float averageValue(ContextFloatProvider provider){
+        if(provider instanceof net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue)
+            return ((net.minecraft.world.level.storage.loot.providers.number.floats.ConstantValue)provider).value();
+        if(provider instanceof net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator)
+            return (averageValue(((net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator)provider).min().value()) + averageValue(((net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator)provider).max().value())) / 2;
         return -1;
     }
 }

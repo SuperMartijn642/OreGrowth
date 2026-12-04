@@ -105,7 +105,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
                     .forEach(quad -> {
                         BakedQuad.MaterialInfo materialInfo = quad.materialInfo();
                         TextureAtlasSprite sprite = materialInfo.sprite();
-                        Holder<Integer> count = spriteCounts.computeIfAbsent(sprite, s -> Pair.of(new Holder<>(0), new MaterialEntry(sprite, materialInfo.shade(), materialInfo.lightEmission(), part.useAmbientOcclusion()))).left();
+                        Holder<Integer> count = spriteCounts.computeIfAbsent(sprite, s -> Pair.of(new Holder<>(0), new MaterialEntry(sprite, materialInfo.shadeDirectionOverride(), materialInfo.lightEmission(), part.useAmbientOcclusion()))).left();
                         count.set(count.get() + 1);
                     });
             }
@@ -185,8 +185,10 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
                 newSprite,
                 ChunkSectionLayer.byTransparency(newSprite.transparency()),
                 newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet(),
+                newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemGlintSheet() : Sheets.cutoutBlockItemGlintSheet(),
+                newSprite.transparency().hasTranslucent() ? Sheets.translucentBlockItemGlintSpecialSheet() : Sheets.cutoutBlockItemGlintSpecialSheet(),
                 quad.materialInfo().tintIndex(),
-                material.shading,
+                material.shadeDirectionOverride,
                 material.lightEmission
             )
         );
@@ -216,6 +218,6 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
         return this.original.hasMaterialFlag(flag);
     }
 
-    private record MaterialEntry(TextureAtlasSprite sprite, boolean shading, int lightEmission, boolean ambientOcclusion) {
+    private record MaterialEntry(TextureAtlasSprite sprite, @Nullable Direction shadeDirectionOverride, int lightEmission, boolean ambientOcclusion) {
     }
 }
