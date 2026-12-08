@@ -10,8 +10,7 @@ dependencies {
     // Core library
     implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
     // Config library
-//    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
-    implementation "com.supermartijn642:supermartijn642configlib:1.1.8-fabric-mc26.4"
+    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
 
     // Just Enough Items (no 26.4 build yet: compiled against the 26.3 build)
     compileOnly "curse.maven:jei-238222:${just_enough_items_file}"
