@@ -3,11 +3,11 @@ package com.supermartijn642.oregrowth.compat.jei;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.GuiGraphicsHelper;
+import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.oregrowth.OreGrowth;
 import com.supermartijn642.oregrowth.content.OreGrowthBlock;
 import com.supermartijn642.oregrowth.content.OreGrowthBlockBakedModel;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipe;
-import it.unimi.dsi.fastutil.ints.IntList;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -23,26 +23,20 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
@@ -52,9 +46,6 @@ import java.util.List;
  * Created 05/10/2023 by SuperMartijn642
  */
 public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthRecipe> {
-
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private final IDrawable arrow;
     private final IDrawable slotBackground;
@@ -206,13 +197,7 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
         // Create block render state
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(state);
         BlockModelRenderState blockRenderState = new BlockModelRenderState();
-        long seed = state.getSeed(BlockPos.ZERO);
-        List<BlockStateModelPart> parts = blockRenderState.setupModel(IDENTITY_MATRIX, model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, BakedQuad.FLAG_TRANSLUCENT));
-        RANDOM_SOURCE.setSeed(seed);
-        model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RANDOM_SOURCE, parts);
-        IntList tintLayers = blockRenderState.tintLayers();
-        for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(state))
-            tintLayers.add(tintSource.color(state));
+        RenderUtils.setupBlockModel(blockRenderState, model, BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, state.getSeed(BlockPos.ZERO));
 
         // Submit block model
         graphics.submitFeatures(
