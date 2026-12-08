@@ -21,9 +21,6 @@
     "client": [
       "${mod_package}.${mod_client_class}"
     ],
-    "jade": [
-      "${mod_package}.${jade_plugin}"
-    ],
     "jei_mod_plugin": [
       "${mod_package}.${just_enough_items_plugin}"
     ],

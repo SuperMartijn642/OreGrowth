@@ -3,11 +3,11 @@ package com.supermartijn642.oregrowth.compat.rei;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.GuiGraphicsHelper;
+import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.oregrowth.OreGrowth;
 import com.supermartijn642.oregrowth.content.OreGrowthBlock;
 import com.supermartijn642.oregrowth.content.OreGrowthBlockBakedModel;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipe;
-import it.unimi.dsi.fastutil.ints.IntList;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.entry.renderer.EntryRenderer;
@@ -18,29 +18,23 @@ import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
@@ -54,8 +48,6 @@ import java.util.function.Function;
 public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREIDisplay> {
 
     public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(OreGrowth.MODID, "textures/screen/jei_category_background.png");
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     @Override
     public CategoryIdentifier<? extends OreGrowthREIDisplay> getCategoryIdentifier(){
@@ -124,7 +116,7 @@ public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREID
 
         // Arrow
         widgets.add(Widgets.wrapRenderer(new Rectangle(startX + 37, startY + 20, 32, 15), (graphics, bounds1, mouseX, mouseY, delta) ->
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, bounds1.x, bounds1.y, 111, 0, 32, 15, 256, 256)
+            graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, bounds1.x, bounds1.y, 111, 0, 32, 15, 256, 256)
         ));
 
         // Pickaxe
@@ -199,14 +191,7 @@ public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREID
         // Create block render state
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(state);
         BlockModelRenderState blockRenderState = new BlockModelRenderState();
-        long seed = state.getSeed(BlockPos.ZERO);
-        RANDOM_SOURCE.setSeed(seed);
-        QuadEmitter emitter = blockRenderState.setupMesh(IDENTITY_MATRIX, model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RANDOM_SOURCE, BakedQuad.FLAG_TRANSLUCENT));
-        RANDOM_SOURCE.setSeed(seed);
-        model.emitQuads(emitter, BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RANDOM_SOURCE, _ -> false);
-        IntList tintLayers = blockRenderState.tintLayers();
-        for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(state))
-            tintLayers.add(tintSource.color(state));
+        RenderUtils.setupBlockModel(blockRenderState, model, BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, state.getSeed(BlockPos.ZERO));
 
         // Submit block model
         graphics.submitFeatures(
