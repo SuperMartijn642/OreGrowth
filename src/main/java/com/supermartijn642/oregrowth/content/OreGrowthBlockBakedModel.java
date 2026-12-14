@@ -17,8 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,8 +28,6 @@ import java.util.function.Function;
  */
 public class OreGrowthBlockBakedModel implements BlockStateModel {
 
-    public static final ModelProperty<Block> BASE_BLOCK_PROPERTY = new ModelProperty<>();
-
     private static final Direction[] MODEL_DIRECTIONS = {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, null};
 
     private final BlockStateModel original;
@@ -41,23 +37,19 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
         this.original = original;
     }
 
-    @Override
-    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData data){
-        if(data.has(BASE_BLOCK_PROPERTY))
-            return data;
-
-        // Get the base block
+    private static Block getBaseBlock(BlockAndTintGetter level, BlockPos pos, BlockState state){
+        if(!state.hasProperty(OreGrowthBlock.FACE))
+            return null;
         BlockPos basePos = pos.relative(state.getValue(OreGrowthBlock.FACE));
-        Block base = level.getBlockState(basePos).getBlock();
-        return ModelData.builder().with(BASE_BLOCK_PROPERTY, base).build();
+        return level.getBlockState(basePos).getBlock();
     }
 
     @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> parts, ModelData modelData){
+    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, RandomSource random, List<BlockStateModelPart> parts){
         // Get the base block
-        Block base = modelData.get(BASE_BLOCK_PROPERTY);
+        Block base = getBaseBlock(level, pos, state);
         if(base == null){
-            this.original.collectParts(random, parts, modelData);
+            this.original.collectParts(random, parts);
             return;
         }
 
@@ -72,7 +64,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
             mesh = this.computeMesh(
                 model -> {
                     List<BlockStateModelPart> l = new ArrayList<>();
-                    model.collectParts(random, l, ModelData.EMPTY);
+                    model.collectParts(random, l);
                     return l;
                 },
                 base
@@ -90,7 +82,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
 
     @Override
     public void collectParts(RandomSource random, List<BlockStateModelPart> parts){
-        this.collectParts(random, parts, ModelData.EMPTY);
+        this.original.collectParts(random, parts);
     }
 
     private List<BlockStateModelPart> computeMesh(Function<BlockStateModel,List<BlockStateModelPart>> modelEmitter, Block baseBlock){
@@ -195,12 +187,12 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
     }
 
     @Override
-    public Material.Baked particleMaterial(ModelData modelData){
-        Block base = modelData.get(BASE_BLOCK_PROPERTY);
+    public Material.Baked particleMaterial(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state){
+        Block base = getBaseBlock(level, pos, state);
         if(base == null)
-            return this.original.particleMaterial(modelData);
+            return this.original.particleMaterial();
         BlockStateModel baseModel = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(base.defaultBlockState());
-        return baseModel.particleMaterial(ModelData.EMPTY);
+        return baseModel.particleMaterial();
     }
 
     @Override
