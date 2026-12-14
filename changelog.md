@@ -1,3 +1,6 @@
+### Ore Growth 1.2.1
+- Updated mod icon
+
 ### Ore Growth 1.2.0
 - When mining a block, you will now also mine any attached crystals
 - Added a random offset to crystals to give some natural variation
