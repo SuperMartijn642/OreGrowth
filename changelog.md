@@ -1,3 +1,6 @@
+### Ore Growth 1.2.1
+- Updated mod icon
+
 ## Update to Minecraft 26.3
 
 ### Ore Growth 1.2.0a
