@@ -1,3 +1,7 @@
+### Ore Growth 1.2.1
+- Fixed Jade integration missing on Minecraft 26.4
+- Fixed JEI integration not working with JEI 32.3.0.7
+
 ## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
