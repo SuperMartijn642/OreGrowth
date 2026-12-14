@@ -1,3 +1,6 @@
+### Ore Growth 1.2.1
+- Updated mod icon
+
 ### Ore Growth 1.2.0a
 - Added icon and banner images for new NeoForge 26.2.0.50-beta mod list
 
