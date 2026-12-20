@@ -47,6 +47,7 @@ import java.util.List;
 /**
  * Created 05/10/2023 by SuperMartijn642
  */
+@SuppressWarnings("removal")
 public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthRecipe> {
 
     private static final RandomSource RANDOM = RandomSource.create();
@@ -88,7 +89,7 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
     @Override
     public void setRecipe(IRecipeLayoutBuilder layoutBuilder, OreGrowthRecipe recipe, IFocusGroup focusGroup){
         // Add the ore growth block as catalyst, just so it is easier to look up all ore growth recipes
-        layoutBuilder.addInvisibleIngredients(RecipeIngredientRole.CATALYST)
+        layoutBuilder.addInvisibleIngredients(RecipeIngredientRole.CRAFTING_STATION)
             .addItemStack(OreGrowth.ORE_GROWTH_ITEM.getDefaultInstance())
             .addItemStack(OreGrowth.COMPLETE_ORE_GROWTH_ITEM.getDefaultInstance());
         // Outputs
@@ -122,7 +123,7 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
         }
         // Base block
         IIngredientRenderer<ItemStack> originalRenderer = this.ingredientManager.getIngredientRenderer(VanillaTypes.ITEM_STACK);
-        layoutBuilder.addSlot(RecipeIngredientRole.CATALYST, columns == 1 ? 11 : 2, 24)
+        layoutBuilder.addSlot(RecipeIngredientRole.CRAFTING_STATION, columns == 1 ? 11 : 2, 24)
             .setSlotName("base")
             .addItemStacks(recipe.bases(BuiltInRegistries.BLOCK).stream().map(Block::asItem).map(Item::getDefaultInstance).toList())
             .setCustomRenderer(VanillaTypes.ITEM_STACK, new IIngredientRenderer<>() {
