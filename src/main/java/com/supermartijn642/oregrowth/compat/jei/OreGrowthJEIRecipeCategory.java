@@ -38,9 +38,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
@@ -139,11 +141,12 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
                 }
 
                 @Override
-                public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, TooltipFlag tooltipFlag){
-                    originalRenderer.getTooltip(tooltip, ingredient, tooltipFlag);
+                public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag){
+                    originalRenderer.getTooltip(tooltip, ingredient, tooltipContext, player, tooltipFlag);
                 }
 
                 @Override
+                @SuppressWarnings("removal")
                 public List<Component> getTooltip(ItemStack stack, TooltipFlag flag){
                     return List.of();
                 }
