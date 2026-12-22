@@ -7,6 +7,8 @@
   "oregrowth.jei_category.growth": "Growth: %s",
   "oregrowth.jei_category.growth.range": "Growth: %s - %s",
   "oregrowth.jei_category.chance": "Chance: %s",
+  "oregrowth.jei_category.experience": "%s xp",
+  "oregrowth.jei_category.experience.range": "%s-%s xp",
   "oregrowth.jei_category.conditions": "Requires:",
   "oregrowth.jei_category.conditions.bullet": " - ",
   "oregrowth.jei_category.conditions.bullet.spacing": "  ",
