@@ -1,4 +1,4 @@
-// this.cache.versionId	2025-07-14T16:49:04.219084	Core Lib Generators
+// this.cache.versionId	2026-12-22T10:16:47.9957204	Core Lib Generators
 58ead98b6c2d6cc94fd2dc4dfff5367ef427d997 data\oregrowth\recipe\indrev_nikolite_ore_growth.json
 919d831ce3822c7e205ef8a047fc94586662159c data\oregrowth\recipe\more_gems_carbonado_ore_growth.json
 793a1b7c74ba5c05a7b25a805031ddd1dbd7eb2a data\oregrowth\recipe\betterend_thallasium_ore_growth.json
@@ -32,7 +32,7 @@ d7a5178386ba9d36b145b3464b821df5dfa03484 data\oregrowth\recipe\more_gems_citrine
 cd054f8b069d8525adeb4615c35b64aa2f9e1ab7 data\oregrowth\recipe\powah_uraninite_ore_poor_growth.json
 25e09b83a6ea616e9b8fa3e4f6070cafe31b9d98 data\oregrowth\recipe\mythicmetals_manganese_ore_growth.json
 ab5510e6f56035b51a6a6ab7dbb22f98e92889a8 data\oregrowth\recipe\spelunkery_diamond_ore_growth.json
-aa1b3f24df5e894ee8a9d7f0de6e5022d0aa8ba2 data\oregrowth\recipe\modern_industrialization_iridium_ore_growth.json
+49eaa5630bf7d6d10c8f9260890e24ab83bd515a data\oregrowth\recipe\modern_industrialization_iridium_ore_growth.json
 f53cf8bea8de61102e4482830b866eca4973c889 data\oregrowth\recipe\emerald_ore_growth.json
 a3d2ae7219c69f290c8daf8aebcd65a1ac320d9e data\oregrowth\recipe\indrev_tin_ore_growth.json
 c2336791376687fadc5423e7dd9fd64e73ca82c2 data\oregrowth\recipe\mythicmetals_carmot_ore_growth.json
