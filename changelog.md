@@ -1,3 +1,20 @@
+### Ore Growth 1.3.0
+- Added compatibility for ores from Silent's Gems
+- Crystals of vanilla ores that drop xp now have a small chance to drop xp
+- Ore growth recipes can now include an xp drop, shown in JEI and REI
+- Fixed Bigger Reactors uranium ore not growing crystals
+- Fixed Extreme Reactors yellorite ore never growing crystals
+- Fixed Modern Industrialization monazite ore not growing crystals
+- Fixed Mekanism's tin, osmium, uranium and lead ores not growing crystals
+- Fixed config option `allowPistonToBypassToolRequirement` not doing anything
+- Fixed Thermal Foundation's apatite, ruby and sapphire ores not growing crystals
+- Fixed outdated versions of Core Lib and Config Lib not being detected on startup
+- Fixed crystals sometimes using the wrong texture for blocks with multiple textures
+- Fixed recipes showing up multiple times in JEI and REI
+- Fixed crystals on Spelunkery's gold ores not dropping anything before they are fully grown
+- Fixed mod being loadable on Minecraft versions it doesn't support
+- Fixed porkslag from Pigsteel not growing crystals
+
 ### Ore Growth 1.2.1
 - Updated mod icon
 
