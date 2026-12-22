@@ -98,6 +98,27 @@ public abstract class OreGrowthRecipeGenerator extends ResourceGenerator {
             }
             json.add("drops", drops);
 
+            // Experience
+            OreGrowthExperience experience = recipe.experience;
+            if(experience != null){
+                JsonObject experienceJson = new JsonObject();
+                if(experience.minStage == experience.maxStage)
+                    experienceJson.addProperty("stage", experience.minStage);
+                else{
+                    experienceJson.addProperty("min_stage", experience.minStage);
+                    experienceJson.addProperty("max_stage", experience.maxStage);
+                }
+                if(experience.chance != 1)
+                    experienceJson.addProperty("chance", experience.chance);
+                if(experience.minAmount == experience.maxAmount)
+                    experienceJson.addProperty("amount", experience.minAmount);
+                else{
+                    experienceJson.addProperty("min_amount", experience.minAmount);
+                    experienceJson.addProperty("max_amount", experience.maxAmount);
+                }
+                json.add("experience", experienceJson);
+            }
+
             // Add conditions
             List<ResourceCondition> conditions = recipe.conditions;
             if(!conditions.isEmpty())
@@ -115,6 +136,7 @@ public abstract class OreGrowthRecipeGenerator extends ResourceGenerator {
         private final int stages;
         private final double spawnChance, growthChance;
         private final List<OreGrowthDrop> drops = new ArrayList<>();
+        private OreGrowthExperience experience;
 
         private final List<ResourceCondition> conditions = new ArrayList<>();
 
@@ -294,6 +316,33 @@ public abstract class OreGrowthRecipeGenerator extends ResourceGenerator {
             return this.lootTableDrop(stage, 1, lootTable);
         }
 
+        public OreGrowthRecipeBuilder experience(int minStage, int maxStage, double chance, int minAmount, int maxAmount){
+            if(this.experience != null)
+                throw new IllegalStateException("Experience was already set!");
+            if(minStage <= 0 || minStage > this.stages)
+                throw new IllegalArgumentException("Minimum stage must be between 1 and " + this.stages + ", not '" + minStage + "'!");
+            if(maxStage <= 0 || maxStage > this.stages)
+                throw new IllegalArgumentException("Maximum stage must be between 1 and " + this.stages + ", not '" + maxStage + "'!");
+            if(minStage > maxStage)
+                throw new IllegalArgumentException("Minimum stage must not be greater than maximum stage!");
+            if(chance <= 0 || chance > 1)
+                throw new IllegalArgumentException("Chance must be between 0 and 1, not '" + chance + "'!");
+            if(minAmount < 0)
+                throw new IllegalArgumentException("Minimum amount must be at least 0, not '" + minAmount + "'!");
+            if(minAmount > maxAmount)
+                throw new IllegalArgumentException("Minimum amount must not be greater than maximum amount!");
+            this.experience = new OreGrowthExperience(minStage, maxStage, chance, minAmount, maxAmount);
+            return this;
+        }
+
+        public OreGrowthRecipeBuilder experience(int stage, double chance, int minAmount, int maxAmount){
+            return this.experience(stage, stage, chance, minAmount, maxAmount);
+        }
+
+        public OreGrowthRecipeBuilder experience(int stage, double chance, int amount){
+            return this.experience(stage, chance, amount, amount);
+        }
+
         public OreGrowthRecipeBuilder condition(ResourceCondition condition){
             this.conditions.add(condition);
             return this;
@@ -315,5 +364,8 @@ public abstract class OreGrowthRecipeGenerator extends ResourceGenerator {
 
     private record OreGrowthDrop(int minStage, int maxStage, double chance, Identifier item, int count,
                                  Identifier lootTable) {
+    }
+
+    private record OreGrowthExperience(int minStage, int maxStage, double chance, int minAmount, int maxAmount) {
     }
 }
