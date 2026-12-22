@@ -23,6 +23,8 @@ public class OreGrowthLanguageGenerator extends LanguageGenerator {
         this.translation("oregrowth.jei_category.growth", "Growth: %s");
         this.translation("oregrowth.jei_category.growth.range", "Growth: %s - %s");
         this.translation("oregrowth.jei_category.chance", "Chance: %s");
+        this.translation("oregrowth.jei_category.experience", "%s xp");
+        this.translation("oregrowth.jei_category.experience.range", "%s-%s xp");
         this.translation("oregrowth.jei_category.conditions", "Requires:");
         this.translation("oregrowth.jei_category.conditions.bullet", " - ");
         this.translation("oregrowth.jei_category.conditions.bullet.spacing", "  ");
