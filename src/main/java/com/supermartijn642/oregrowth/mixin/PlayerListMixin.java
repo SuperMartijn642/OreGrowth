@@ -7,14 +7,10 @@ import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 /**
  * Created 06/07/2025 by SuperMartijn642
@@ -22,15 +18,13 @@ import java.util.List;
 @Mixin(PlayerList.class)
 public class PlayerListMixin {
 
-    @Final
-    @Shadow
-    private List<ServerPlayer> players;
-
+    // JEI and REI load their recipes when the client receives the recipe packets from vanilla or the loader, so the ore growth recipes must be sent before those
+    // On reload, Fabric API sends its recipe packet even before the tags packet
     @Inject(
         method = "placeNewPlayer",
         at = @At(
-            value = "NEW",
-            target = "net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket",
+            value = "INVOKE",
+            target = "Lnet/minecraft/server/MinecraftServer;getRecipeManager()Lnet/minecraft/world/item/crafting/RecipeManager;",
             shift = At.Shift.BEFORE
         )
     )
@@ -40,7 +34,7 @@ public class PlayerListMixin {
 
     @Inject(
         method = "reloadResources",
-        at = @At("TAIL")
+        at = @At("HEAD")
     )
     private void reloadResources(CallbackInfo ci){
         OreGrowth.CHANNEL.sendToAllPlayers(new SyncOreGrowthRecipesPacket(OreGrowthRecipeManager.get(false).getAllRecipes()));
