@@ -16,10 +16,8 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -189,6 +187,22 @@ public class OreGrowthBlock extends BaseBlock implements SimpleWaterloggedBlock 
             return Collections.emptyList();
         LootParams lootParams = builder.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
         return recipe.generateDrops(state, state.getValue(STAGE), lootParams);
+    }
+
+    @Override
+    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience){
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        if(dropExperience){
+            int experience = EnchantmentHelper.processBlockExperience(level, tool, this.rollExperience(state, level, pos, level.getRandom()));
+            if(experience > 0)
+                this.popExperience(level, pos, experience);
+        }
+    }
+
+    private int rollExperience(BlockState state, LevelAccessor level, BlockPos pos, RandomSource random){
+        BlockState base = level.getBlockState(pos.relative(state.getValue(FACE)));
+        OreGrowthRecipe recipe = OreGrowthRecipeManager.get(false).getRecipeFor(base.getBlock());
+        return recipe == null ? 0 : recipe.rollExperience(state.getValue(STAGE), random);
     }
 
     @Override
