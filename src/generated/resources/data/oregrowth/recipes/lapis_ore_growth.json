@@ -54,6 +54,12 @@
           "count": 1
         }
       }
-    ]
+    ],
+    "experience": {
+      "stage": 4,
+      "chance": 0.15,
+      "min_amount": 1,
+      "max_amount": 2
+    }
   }
 }
