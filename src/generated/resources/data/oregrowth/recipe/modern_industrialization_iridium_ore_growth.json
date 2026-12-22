@@ -11,10 +11,7 @@
   ],
   "recipe": {
     "type": "oregrowth:ore_growth",
-    "base": [
-      "modern_industrialization:iridium_ore",
-      "modern_industrialization:deepslate_iridium_ore"
-    ],
+    "base": "modern_industrialization:iridium_ore",
     "stages": 4,
     "spawn_chance": 0.1,
     "growth_chance": 0.1,
