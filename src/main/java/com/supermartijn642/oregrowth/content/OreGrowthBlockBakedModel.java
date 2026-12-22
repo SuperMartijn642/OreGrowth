@@ -109,8 +109,10 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
         MaterialEntry material = null;
         int count = 0;
         for(Pair<Holder<Integer>,MaterialEntry> entry : spriteCounts.values()){
-            if(entry.left().get() > count)
+            if(entry.left().get() > count){
                 material = entry.right();
+                count = entry.left().get();
+            }
         }
 
         // Collect and remap all quads
