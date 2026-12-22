@@ -11,10 +11,7 @@
   ],
   "recipe": {
     "type": "oregrowth:ore_growth",
-    "base": [
-      "bigreactors:yellorite_ore",
-      "bigreactors:deepslate_yellorite_ore"
-    ],
+    "base": "bigreactors:yellorite_ore",
     "stages": 4,
     "spawn_chance": 0.15,
     "growth_chance": 0.2,

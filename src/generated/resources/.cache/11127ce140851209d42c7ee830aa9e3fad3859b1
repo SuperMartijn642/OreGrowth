@@ -1,4 +1,4 @@
-// this.cache.versionId	2025-07-14T16:34:56.1544264	Core Lib Generators
+// this.cache.versionId	2026-12-22T08:14:14.6012567	Core Lib Generators
 c34cd86b67b463e0b84dcec3976a21bca456f85d data\oregrowth\recipes\gemsnjewels_amethyst_ore_block_growth.json
 861808f8103c51afd6c35a8b928d0a72655dcab9 data\oregrowth\recipes\betterend_amber_ore_growth.json
 911ff10bb3f8a85659377208ae9e06b4bb814d10 data\oregrowth\recipes\mythicmetals_silver_ore_growth.json
@@ -14,7 +14,7 @@ ec7b109069444eff8ae8ec2f430d6c96cc484b03 data\oregrowth\recipes\mythicmetals_qua
 92fb2bb95f593334388d5d2e01de425a3b8cc8e5 assets\oregrowth\blockstates\complete_ore_growth.json
 1c0504e17adc1a3dc441ae08c90517fe2fd4515f data\oregrowth\recipes\more_gems_corundum_ore_growth.json
 25fb9f539f22d6939ef61110cc4362269b2fff29 data\oregrowth\recipes\mythicmetals_prometheum_ore_growth.json
-df03e5d7fa2e5f2455fde84e58f85cb45e27473f data\oregrowth\recipes\bigreactors_yellorite_ore_growth.json
+e3cf05d6f7a2c0bfc4269b7a9c50394fc75fc59c data\oregrowth\recipes\bigreactors_yellorite_ore_growth.json
 16de06d025648ae3e37d9db4af69223dac0932ce data\oregrowth\recipes\mythicmetals_palladium_ore_growth.json
 33985385c1daba047d48f1d97daf42e720f0270e data\oregrowth\recipes\iron_ore_growth.json
 31f98abf5a46f46bfca70160591ad1f7ec285f6b data\oregrowth\recipes\mekanism_tin_ore_growth.json
