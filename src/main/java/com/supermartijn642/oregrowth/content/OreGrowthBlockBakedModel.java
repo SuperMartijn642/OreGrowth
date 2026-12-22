@@ -133,6 +133,7 @@ public class OreGrowthBlockBakedModel implements BakedModel {
             if(entry.getValue().left().get() > count){
                 sprite = entry.getKey();
                 tint = entry.getValue().right();
+                count = entry.getValue().left().get();
             }
         }
 
