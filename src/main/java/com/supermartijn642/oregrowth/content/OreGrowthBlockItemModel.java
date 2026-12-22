@@ -23,11 +23,13 @@ public class OreGrowthBlockItemModel implements ItemModel {
 
     private final RandomSource random = RandomSource.create();
 
+    private final ItemModel original;
     private final List<ItemTintSource> tints;
     private final Supplier<Vector3f[]> extents;
     private final ModelRenderProperties properties;
 
     public OreGrowthBlockItemModel(BlockModelWrapper original){
+        this.original = original;
         this.tints = original.tints;
         this.extents = original.extents;
         this.properties = original.properties;
@@ -35,6 +37,13 @@ public class OreGrowthBlockItemModel implements ItemModel {
 
     @Override
     public void update(ItemStackRenderState renderState, ItemStack stack, ItemModelResolver modelResolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable LivingEntity entity, int k){
+        // The block model may not be baked yet when another mod loads models dynamically
+        OreGrowthBlockBakedModel model = OreGrowthClient.itemModel;
+        if(model == null){
+            this.original.update(renderState, stack, modelResolver, displayContext, level, entity, k);
+            return;
+        }
+
         ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         if(stack.hasFoil())
             layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
@@ -49,7 +58,7 @@ public class OreGrowthBlockItemModel implements ItemModel {
         layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));
         this.properties.applyToLayer(layer, displayContext);
         //noinspection deprecation
-        OreGrowthClient.itemModel.collectParts(this.random).stream()
+        model.collectParts(this.random).stream()
             .flatMap(part -> Arrays.stream(OreGrowthBlockBakedModel.MODEL_DIRECTIONS).map(part::getQuads))
             .flatMap(List::stream)
             .forEach(layer.prepareQuadList()::add);
