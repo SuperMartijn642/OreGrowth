@@ -666,9 +666,9 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         String pigsteel = "pigsteel";
         // Pigsteel ore
         this.modIntegration(pigsteel, "porkslag", 3, 0.3, 0.35)
-            .itemDrop(3, "iron_nugget")
-            .itemDrop(3, 0.3, "iron_nugget")
-            .itemDrop(1, 2, 0.4, "iron_nugget");
+            .itemDrop(3, "pigsteel_chunk")
+            .itemDrop(3, 0.3, "pigsteel_chunk")
+            .itemDrop(1, 2, 0.4, "pigsteel_chunk");
 
         // ----- Powah ----- //
         String powah = "powah";
