@@ -156,6 +156,7 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         String biggerReactors = "biggerreactors";
         // Uranium ore
         this.modIntegration(biggerReactors, "uranium_ore", 4, 0.15, 0.2)
+            .baseBlock("deepslate_uranium_ore")
             .itemDrop(4, "uranium_chunk")
             .itemDrop(1, 3, 0.1, "uranium_chunk");
 
