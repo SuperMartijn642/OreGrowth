@@ -2,6 +2,7 @@ package com.supermartijn642.oregrowth.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.supermartijn642.oregrowth.OreGrowth;
+import com.supermartijn642.oregrowth.OreGrowthConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,6 +27,6 @@ public class PistonBaseBlockMixin {
     private boolean cancelDropsIfToolIsRequired(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity entity){
         if(!OreGrowth.isOreGrowthBlock(state.getBlock()))
             return true;
-        return !state.requiresCorrectToolForDrops();
+        return OreGrowthConfig.allowPistonToBypassToolRequirement.get() || !state.requiresCorrectToolForDrops();
     }
 }
