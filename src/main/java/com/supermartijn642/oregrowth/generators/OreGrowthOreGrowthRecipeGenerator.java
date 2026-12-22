@@ -35,7 +35,8 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         this.recipe("coal_ore_growth", Blocks.COAL_ORE, 4, 0.3, 0.4)
             .baseBlock(Blocks.DEEPSLATE_COAL_ORE)
             .itemDrop(4, Items.COAL)
-            .itemDrop(1, 3, 0.1, Items.COAL);
+            .itemDrop(1, 3, 0.1, Items.COAL)
+            .experience(4, 0.1, 1);
         // Iron ore
         this.recipe("iron_ore_growth", Blocks.IRON_ORE, 4, 0.2, 0.25)
             .baseBlock(Blocks.DEEPSLATE_IRON_ORE)
@@ -58,6 +59,7 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(3, 0.3, Items.GOLD_NUGGET)
             .itemDrop(2, Items.GOLD_NUGGET)
             .itemDrop(1, 0.7, Items.GOLD_NUGGET)
+            .experience(3, 0.1, 1)
             .condition(noSpelunkery);
         // Lapis ore
         this.recipe("lapis_ore_growth", Blocks.LAPIS_ORE, 4, 0.3, 0.3)
@@ -66,6 +68,7 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(4, 0.2, Items.LAPIS_LAZULI)
             .itemDrop(3, 0.6, Items.LAPIS_LAZULI)
             .itemDrop(1, 2, 0.3, Items.LAPIS_LAZULI)
+            .experience(4, 0.15, 1, 2)
             .condition(noSpelunkery);
         // Redstone ore
         this.recipe("redstone_ore_growth", Blocks.REDSTONE_ORE, 4, 0.3, 0.3)
@@ -74,25 +77,29 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(4, 0.4, Items.REDSTONE)
             .itemDrop(3, 0.8, Items.REDSTONE)
             .itemDrop(1, 2, 0.4, Items.REDSTONE)
+            .experience(4, 0.15, 1, 2)
             .condition(noSpelunkery);
         // Emerald ore
         this.recipe("emerald_ore_growth", Blocks.EMERALD_ORE, 4, 0.1, 0.15)
             .baseBlock(Blocks.DEEPSLATE_EMERALD_ORE)
             .itemDrop(4, Items.EMERALD)
             .itemDrop(1, 3, 0.1, Items.EMERALD)
+            .experience(4, 0.2, 1, 3)
             .condition(noSpelunkery);
         // Diamond ore
         this.recipe("diamond_ore_growth", Blocks.DIAMOND_ORE, 4, 0.1, 0.1)
             .baseBlock(Blocks.DEEPSLATE_DIAMOND_ORE)
             .itemDrop(4, Items.DIAMOND)
             .itemDrop(1, 3, 0.1, Items.DIAMOND)
+            .experience(4, 0.2, 1, 3)
             .condition(noSpelunkery);
         // Quartz ore
         this.recipe("nether_quartz_ore_growth", Blocks.NETHER_QUARTZ_ORE, 4, 0.2, 0.3)
             .itemDrop(4, Items.QUARTZ)
             .itemDrop(4, 0.2, Items.QUARTZ)
             .itemDrop(3, 0.8, Items.QUARTZ)
-            .itemDrop(1, 2, 0.3, Items.QUARTZ);
+            .itemDrop(1, 2, 0.3, Items.QUARTZ)
+            .experience(4, 0.15, 1, 2);
         // Netherite scrap
         this.recipe("ancient_debris_growth", Blocks.ANCIENT_DEBRIS, 4, 0.1, 0.05)
             .itemDrop(4, 0.4, Items.NETHERITE_SCRAP)
