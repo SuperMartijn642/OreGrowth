@@ -12,8 +12,8 @@
   "recipe": {
     "type": "oregrowth:ore_growth",
     "base": [
-      "modern_industrialization:monazite_ore",
-      "modern_industrialization:deepslate_monazite_ore"
+      "modern_industrialization:mozanite_ore",
+      "modern_industrialization:deepslate_mozanite_ore"
     ],
     "stages": 4,
     "spawn_chance": 0.15,
@@ -22,7 +22,7 @@
       {
         "stage": 4,
         "item": {
-          "id": "modern_industrialization:monazite_dust",
+          "id": "modern_industrialization:mozanite_dust",
           "count": 1
         }
       },
@@ -30,7 +30,7 @@
         "stage": 3,
         "chance": 0.7,
         "item": {
-          "id": "modern_industrialization:monazite_dust",
+          "id": "modern_industrialization:mozanite_dust",
           "count": 1
         }
       },
@@ -39,7 +39,7 @@
         "max_stage": 2,
         "chance": 0.3,
         "item": {
-          "id": "modern_industrialization:monazite_dust",
+          "id": "modern_industrialization:mozanite_dust",
           "count": 1
         }
       }
