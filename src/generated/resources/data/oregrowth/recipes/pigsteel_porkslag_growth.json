@@ -22,7 +22,7 @@
       {
         "stage": 3,
         "item": {
-          "id": "pigsteel:iron_nugget",
+          "id": "pigsteel:pigsteel_chunk",
           "count": 1
         }
       },
@@ -30,7 +30,7 @@
         "stage": 3,
         "chance": 0.3,
         "item": {
-          "id": "pigsteel:iron_nugget",
+          "id": "pigsteel:pigsteel_chunk",
           "count": 1
         }
       },
@@ -39,7 +39,7 @@
         "max_stage": 2,
         "chance": 0.4,
         "item": {
-          "id": "pigsteel:iron_nugget",
+          "id": "pigsteel:pigsteel_chunk",
           "count": 1
         }
       }
