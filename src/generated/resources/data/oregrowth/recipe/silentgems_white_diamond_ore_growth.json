@@ -1,0 +1,42 @@
+{
+  "type": "supermartijn642corelib:conditional",
+  "conditions": [
+    {
+      "type": "oregrowth:default_recipes"
+    },
+    {
+      "modid": "silentgems",
+      "type": "supermartijn642corelib:mod_loaded"
+    }
+  ],
+  "recipe": {
+    "type": "oregrowth:ore_growth",
+    "base": [
+      "silentgems:white_diamond_ore",
+      "silentgems:deepslate_white_diamond_ore",
+      "silentgems:nether_white_diamond_ore",
+      "silentgems:end_white_diamond_ore"
+    ],
+    "stages": 4,
+    "spawn_chance": 0.1,
+    "growth_chance": 0.1,
+    "drops": [
+      {
+        "stage": 4,
+        "item": {
+          "id": "silentgems:white_diamond",
+          "count": 1
+        }
+      },
+      {
+        "min_stage": 1,
+        "max_stage": 3,
+        "chance": 0.1,
+        "item": {
+          "id": "silentgems:white_diamond",
+          "count": 1
+        }
+      }
+    ]
+  }
+}
