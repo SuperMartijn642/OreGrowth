@@ -1,3 +1,18 @@
+### Ore Growth 1.3.0
+- Added compatibility for ores from Silent's Gems
+- Crystals of vanilla ores that drop xp now have a small chance to drop xp
+- Ore growth recipes can now include an xp drop, shown in JEI
+- Fixed config option `allowPistonToBypassToolRequirement` not doing anything
+- Fixed outdated versions of Core Lib and Config Lib not being detected on startup
+- Fixed crystals sometimes using the wrong texture for blocks with multiple textures
+- Fixed iridium ore from Modern Industrialization not growing crystals
+- Fixed Enderscape's shadoline ore not growing crystals
+- Fixed deepslate uranium ore from Bigger Reactors not growing crystals
+- Fixed recipes showing up multiple times in JEI
+- Fixed crystals on Spelunkery's gold ores not dropping anything before they are fully grown
+- Fixed mod being loadable on Minecraft versions it doesn't support
+- Fixed porkslag from Pigsteel not growing crystals
+
 ### Ore Growth 1.2.1
 - Updated mod icon
 
