@@ -1,7 +1,7 @@
-// 1.19.4	2025-07-14T17:15:55.359016	Core Lib Generators
+// 1.19.4	2026-12-22T08:15:39.4725217	Core Lib Generators
 63bf9a5a382caac4d04873aa5e952809a52e4636 assets/minecraft/atlases/blocks.json
-92fb2bb95f593334388d5d2e01de425a3b8cc8e5 assets/oregrowth/blockstates/complete_ore_growth.json
-92fb2bb95f593334388d5d2e01de425a3b8cc8e5 assets/oregrowth/blockstates/ore_growth.json
+82b3b46f8092c36f165c23b5fb0a59eaaa1c07cc assets/oregrowth/blockstates/complete_ore_growth.json
+82b3b46f8092c36f165c23b5fb0a59eaaa1c07cc assets/oregrowth/blockstates/ore_growth.json
 4654096f9fc0c94a08159911514e03a4bcabb243 assets/oregrowth/lang/en_us.json
 e69dbb11eae6f7d09ec68dbefb9ef19180e566ca assets/oregrowth/models/item/complete_ore_growth.json
 26986736757daddecc687c5a3365314db4a7d7ad assets/oregrowth/models/item/ore_growth.json
@@ -23,7 +23,7 @@ b1155c23e6cd3a47224e6a665b927fa4707e0f14 data/oregrowth/recipes/betternether_net
 4af5da97e0b78cd3f8cbfb103049686c33fd617b data/oregrowth/recipes/biggerreactors_uranium_ore_growth.json
 c1006099090631f47b4bf84216bce8041279bc68 data/oregrowth/recipes/bigreactors_anglesite_ore_growth.json
 6354e20aec8ca312bf657cefbcf77160e26f3321 data/oregrowth/recipes/bigreactors_benitoite_ore_growth.json
-38d89ed493f93d5088b288cfe0cbf6427dd17f8a data/oregrowth/recipes/bigreactors_yellorite_ore_growth.json
+e5d4635f74a6234eff68a612abe911c1f9bb565b data/oregrowth/recipes/bigreactors_yellorite_ore_growth.json
 790b3a9ce5e39a8728b3f3a28dff5ff435868281 data/oregrowth/recipes/coal_ore_growth.json
 2a1a0641e7e767bffe498ccd1a8a5b46c6c70943 data/oregrowth/recipes/copper_ore_growth.json
 8032f3b952380c134f7aa264eaeb4025d4ea2355 data/oregrowth/recipes/create_zinc_ore_growth.json
