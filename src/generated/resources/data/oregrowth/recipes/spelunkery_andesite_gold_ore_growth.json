@@ -38,6 +38,15 @@
           "id": "minecraft:gold_nugget",
           "count": 1
         }
+      },
+      {
+        "min_stage": 1,
+        "max_stage": 3,
+        "chance": 0.1,
+        "item": {
+          "id": "minecraft:raw_gold",
+          "count": 1
+        }
       }
     ]
   }
