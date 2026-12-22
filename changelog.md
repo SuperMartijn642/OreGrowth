@@ -1,3 +1,24 @@
+### Ore Growth 1.3.0
+- Added compatibility for ores from Silent's Gems
+- Crystals of vanilla ores that drop xp now have a small chance to drop xp
+- Ore growth recipes can now include an xp drop, shown in JEI and REI
+- Fixed copper pickaxes getting drops from crystals on ores that need an iron or diamond pickaxe
+- Fixed config option `allowPistonToBypassToolRequirement` not doing anything
+- Fixed rare crash when rendering crystals
+- Fixed crystals not dropping anything when mined with paxels or other multi-tools
+- Fixed getting disconnected when joining a server with Ore Growth recipes that use block tags
+- Fixed iridium ore from Modern Industrialization not growing crystals
+- Fixed Enderscape's shadoline ore not growing crystals
+- Fixed deepslate uranium ore from Bigger Reactors not growing crystals
+- Fixed recipes showing up multiple times in JEI and REI
+- Fixed crystals on Spelunkery's gold ores not dropping anything before they are fully grown
+- Fixed getting disconnected when joining a server with recipes for more than 256 blocks
+- Fixed crystals in the world sometimes getting the texture of the ore shown in JEI or REI
+- Fixed porkslag from Pigsteel not growing crystals
+- Fixed modified clients being able to make servers run out of memory
+- Fixed possible crash when showing crystal items with ModernFix's dynamic resources enabled
+- Fixed JEI sometimes showing old ore growth recipes after using `/reload`
+
 ### Ore Growth 1.2.1
 - Fixed Jade integration missing on Minecraft 26.4
 - Fixed JEI integration not working with JEI 32.3.0.7
