@@ -460,11 +460,14 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(3, 0.2, "raw_iridium")
             .itemDrop(1, 2, 0.05, "raw_iridium");
         // Monazite ore
-        this.modIntegration(modernIndustrialization, "monazite_ore", 4, 0.15, 0.25)
-            .baseBlock("deepslate_monazite_ore")
-            .itemDrop(4, "monazite_dust")
-            .itemDrop(3, 0.7, "monazite_dust")
-            .itemDrop(1, 2, 0.3, "monazite_dust");
+        // Modern Industrialization spells it 'mozanite' before Minecraft 1.20
+        this.recipe(this.modid, modernIndustrialization + "_monazite_ore_growth", new ResourceLocation(modernIndustrialization, "mozanite_ore"), 4, 0.15, 0.25)
+            .defaultNamespace(modernIndustrialization)
+            .modLoadedCondition(modernIndustrialization)
+            .baseBlock("deepslate_mozanite_ore")
+            .itemDrop(4, "mozanite_dust")
+            .itemDrop(3, 0.7, "mozanite_dust")
+            .itemDrop(1, 2, 0.3, "mozanite_dust");
         // Tungsten ore
         this.modIntegration(modernIndustrialization, "tungsten_ore", 4, 0.15, 0.2)
             .baseBlock("deepslate_tungsten_ore")
