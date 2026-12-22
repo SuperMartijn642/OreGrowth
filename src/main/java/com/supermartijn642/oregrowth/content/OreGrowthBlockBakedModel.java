@@ -43,7 +43,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
     private final Map<Block,MaterialEntry> blockMaterialCache = new HashMap<>();
     private final Map<Block,MaterialEntry> itemMaterialCache = new HashMap<>();
 
-    private Block baseBlockContext;
+    private final ThreadLocal<Block> baseBlockContext = new ThreadLocal<>();
 
     public OreGrowthBlockBakedModel(BlockStateModel original){
         this.original = original;
@@ -75,25 +75,27 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
     }
 
     public void withContext(Block baseBlock, Runnable runnable){
-        this.baseBlockContext = baseBlock;
-        runnable.run();
-        this.baseBlockContext = null;
+        this.baseBlockContext.set(baseBlock);
+        try{
+            runnable.run();
+        }finally{
+            this.baseBlockContext.set(null);
+        }
     }
 
     private Block getBase(BlockAndTintGetter blockView, BlockPos pos, BlockState state){
-        Block base;
-        if(this.baseBlockContext == null){
+        Block base = this.baseBlockContext.get();
+        if(base == null){
             if(!(state.getBlock() instanceof OreGrowthBlock))
                 return null;
             BlockPos basePos = pos.relative(state.getValue(OreGrowthBlock.FACE));
             base = blockView.getBlockState(basePos).getBlock();
-        }else
-            base = this.baseBlockContext;
+        }
         return base;
     }
 
     public Block getItemBaseBlockContext(){
-        return this.baseBlockContext;
+        return this.baseBlockContext.get();
     }
 
     @Override
@@ -115,7 +117,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
 
     public void emitItemQuads(ItemStackRenderState.LayerRenderState renderLayer, RandomSource random){
         // Get the base block
-        Block base = this.baseBlockContext;
+        Block base = this.baseBlockContext.get();
         if(base == null){
             this.mesh.outputTo(renderLayer.emitter());
             return;
