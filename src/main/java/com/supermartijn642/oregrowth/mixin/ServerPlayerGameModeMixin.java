@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -74,8 +76,14 @@ public class ServerPlayerGameModeMixin {
             if(!OreGrowth.isOreGrowthBlock(neighbor.getBlock()) || neighbor.getValue(OreGrowthBlock.FACE) != side.getOpposite())
                 continue;
             boolean crystalRemoved = this.removeBlock(neighborPos, canHarvest);
-            if(crystalRemoved && canHarvest)
+            if(crystalRemoved && canHarvest){
                 neighbor.getBlock().playerDestroy(this.level, this.player, neighborPos, neighbor, null, heldItem);
+                int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, heldItem);
+                int silkTouchLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, heldItem);
+                int experience = neighbor.getExpDrop(this.level, this.level.random, neighborPos, fortuneLevel, silkTouchLevel);
+                if(experience > 0)
+                    neighbor.getBlock().popExperience(this.level, neighborPos, experience);
+            }
         }
     }
 }

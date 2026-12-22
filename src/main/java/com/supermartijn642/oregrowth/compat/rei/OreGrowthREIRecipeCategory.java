@@ -95,16 +95,7 @@ public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREID
             int y = 29 - rows * 9 + i / columns * 18;
             List<Component> tooltips = new ArrayList<>(3);
             tooltips.add(TextComponents.empty().get());
-            Component minGrowth = TextComponents.number((int)Math.round((double)drop.minStage() / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
-            Component maxGrowth = TextComponents.number((int)Math.round((double)drop.maxStage() / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
-            if(drop.maxStage() > 1 || drop.maxStage() < recipe.stages()){
-                if(drop.minStage() == drop.maxStage())
-                    tooltips.add(TextComponents.translation("oregrowth.jei_category.growth", minGrowth).get());
-                else
-                    tooltips.add(TextComponents.translation("oregrowth.jei_category.growth.range", minGrowth, maxGrowth).get());
-            }
-            if(drop.chance() < 1)
-                tooltips.add(TextComponents.translation("oregrowth.jei_category.chance", TextComponents.number(drop.chance() * 100).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get()).get());
+            addStageTooltips(tooltips, recipe, drop.minStage(), drop.maxStage(), drop.chance());
             if(!drop.tooltip().isEmpty()){
                 tooltips.add(TextComponents.translation("oregrowth.jei_category.conditions").get());
                 tooltips.addAll(drop.tooltip());
@@ -120,6 +111,23 @@ public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREID
 
         // Arrow
         widgets.add(Widgets.createTexturedWidget(BACKGROUND, startX + 37, startY + 20, 111, 0, 32, 15));
+
+        // Experience
+        OreGrowthRecipe.OreGrowthExperience experience = recipe.experience();
+        if(experience != null){
+            Component text = experience.minAmount() == experience.maxAmount() ?
+                TextComponents.translation("oregrowth.jei_category.experience", experience.minAmount()).get() :
+                TextComponents.translation("oregrowth.jei_category.experience.range", experience.minAmount(), experience.maxAmount()).get();
+            List<Component> tooltips = new ArrayList<>(2);
+            addStageTooltips(tooltips, recipe, experience.minStage(), experience.maxStage(), experience.chance());
+            widgets.add(
+                Widgets.createLabel(new Point(startX + 53, startY + 38), text)
+                    .centered()
+                    .color(0xff808080)
+                    .noShadow()
+                    .tooltip(tooltips.toArray(Component[]::new))
+            );
+        }
 
         // Pickaxe
         widgets.add(
@@ -186,6 +194,19 @@ public class OreGrowthREIRecipeCategory implements DisplayCategory<OreGrowthREID
         }));
 
         return widgets;
+    }
+
+    private static void addStageTooltips(List<Component> tooltips, OreGrowthRecipe recipe, int minStage, int maxStage, double chance){
+        Component minGrowth = TextComponents.number((int)Math.round((double)minStage / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
+        Component maxGrowth = TextComponents.number((int)Math.round((double)maxStage / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
+        if(maxStage > 1 || maxStage < recipe.stages()){
+            if(minStage == maxStage)
+                tooltips.add(TextComponents.translation("oregrowth.jei_category.growth", minGrowth).get());
+            else
+                tooltips.add(TextComponents.translation("oregrowth.jei_category.growth.range", minGrowth, maxGrowth).get());
+        }
+        if(chance < 1)
+            tooltips.add(TextComponents.translation("oregrowth.jei_category.chance", TextComponents.number(chance * 100).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get()).get());
     }
 
     private static void renderModel(PoseStack poseStack, BlockState state, int x, int y, int offset, ModelData modelData){
