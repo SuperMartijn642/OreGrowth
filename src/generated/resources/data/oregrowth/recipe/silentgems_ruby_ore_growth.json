@@ -1,0 +1,42 @@
+{
+  "type": "supermartijn642corelib:conditional",
+  "conditions": [
+    {
+      "type": "oregrowth:default_recipes"
+    },
+    {
+      "modid": "silentgems",
+      "type": "supermartijn642corelib:mod_loaded"
+    }
+  ],
+  "recipe": {
+    "type": "oregrowth:ore_growth",
+    "base": [
+      "silentgems:ruby_ore",
+      "silentgems:deepslate_ruby_ore",
+      "silentgems:nether_ruby_ore",
+      "silentgems:end_ruby_ore"
+    ],
+    "stages": 4,
+    "spawn_chance": 0.15,
+    "growth_chance": 0.15,
+    "drops": [
+      {
+        "stage": 4,
+        "item": {
+          "id": "silentgems:ruby",
+          "count": 1
+        }
+      },
+      {
+        "min_stage": 1,
+        "max_stage": 3,
+        "chance": 0.1,
+        "item": {
+          "id": "silentgems:ruby",
+          "count": 1
+        }
+      }
+    ]
+  }
+}
