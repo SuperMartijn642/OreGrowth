@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -191,6 +192,17 @@ public class OreGrowthBlock extends BaseBlock implements SimpleWaterloggedBlock 
             return Collections.emptyList();
         LootParams lootParams = builder.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
         return recipe.generateDrops(state, state.getValue(STAGE), lootParams);
+    }
+
+    @Override
+    public int getExpDrop(BlockState state, LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity breaker, ItemStack tool){
+        return breaker instanceof Player ? this.rollExperience(state, level, pos, level.getRandom()) : 0;
+    }
+
+    private int rollExperience(BlockState state, LevelAccessor level, BlockPos pos, RandomSource random){
+        BlockState base = level.getBlockState(pos.relative(state.getValue(FACE)));
+        OreGrowthRecipe recipe = OreGrowthRecipeManager.get(false).getRecipeFor(base.getBlock());
+        return recipe == null ? 0 : recipe.rollExperience(state.getValue(STAGE), random);
     }
 
     @Override
