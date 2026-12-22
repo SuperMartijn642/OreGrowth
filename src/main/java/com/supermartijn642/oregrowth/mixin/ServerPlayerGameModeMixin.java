@@ -1,6 +1,7 @@
 package com.supermartijn642.oregrowth.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.supermartijn642.oregrowth.OreGrowth;
 import com.supermartijn642.oregrowth.content.OreGrowthBlock;
@@ -9,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.spongepowered.asm.mixin.Final;
@@ -31,21 +31,19 @@ public class ServerPlayerGameModeMixin {
     @Shadow
     protected ServerPlayer player;
 
-    @ModifyExpressionValue(
+    @WrapOperation(
         method = "destroyBlock",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"
         )
     )
-    private boolean correctToolCheck(boolean original, BlockPos pos){
-        BlockState state = this.level.getBlockState(pos);
-        Block block = state.getBlock();
-        if(OreGrowth.isOreGrowthBlock(block)){
-            pos = pos.relative(state.getValue(BlockStateProperties.FACING));
-            return this.player.hasCorrectToolForDrops(this.level.getBlockState(pos));
+    private boolean correctToolCheck(ServerPlayer player, BlockState state, Operation<Boolean> original, BlockPos pos){
+        if(OreGrowth.isOreGrowthBlock(state.getBlock())){
+            BlockPos basePos = pos.relative(state.getValue(BlockStateProperties.FACING));
+            return original.call(player, this.level.getBlockState(basePos));
         }
-        return original;
+        return original.call(player, state);
     }
 
     @Inject(
