@@ -455,7 +455,6 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(1, 3, 0.1, "raw_platinum");
         // Iridium ore
         this.modIntegration(modernIndustrialization, "iridium_ore", 4, 0.1, 0.1)
-            .baseBlock("deepslate_iridium_ore")
             .itemDrop(4, 0.7, "raw_iridium")
             .itemDrop(4, 0.1, "iridium_nugget")
             .itemDrop(3, 0.2, "raw_iridium")
