@@ -44,7 +44,7 @@ public class OreGrowthBlockBakedModel implements BakedModel, FabricBakedModel {
     private final Map<Block,Pair<TextureAtlasSprite,RenderMaterial>> blockMaterialCache = new HashMap<>();
     private final Map<Block,Pair<TextureAtlasSprite,RenderMaterial>> itemMaterialCache = new HashMap<>();
 
-    private Block baseBlockContext;
+    private final ThreadLocal<Block> baseBlockContext = new ThreadLocal<>();
 
     public OreGrowthBlockBakedModel(BakedModel original){
         this.original = original;
@@ -74,20 +74,24 @@ public class OreGrowthBlockBakedModel implements BakedModel, FabricBakedModel {
     }
 
     public void withContext(Block baseBlock, Runnable runnable){
-        this.baseBlockContext = baseBlock;
-        runnable.run();
-        this.baseBlockContext = null;
+        this.baseBlockContext.set(baseBlock);
+        try{
+            runnable.run();
+        }finally{
+            this.baseBlockContext.set(null);
+        }
     }
 
     @Override
     public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<Random> randomSupplier, RenderContext context){
         // Get the base block
+        Block baseContext = this.baseBlockContext.get();
         Block base;
-        if(this.baseBlockContext == null){
+        if(baseContext == null){
             BlockPos basePos = pos.relative(state.getValue(OreGrowthBlock.FACE));
             base = blockView.getBlockState(basePos).getBlock();
         }else
-            base = this.baseBlockContext;
+            base = baseContext;
 
         // Emit the quads
         this.emitQuads(base, this.blockMaterialCache, model -> {
@@ -100,7 +104,7 @@ public class OreGrowthBlockBakedModel implements BakedModel, FabricBakedModel {
     @Override
     public void emitItemQuads(ItemStack stack, Supplier<Random> randomSupplier, RenderContext context){
         // Get the base block
-        Block base = this.baseBlockContext;
+        Block base = this.baseBlockContext.get();
         if(base == null){
             context.meshConsumer().accept(this.mesh);
             return;
