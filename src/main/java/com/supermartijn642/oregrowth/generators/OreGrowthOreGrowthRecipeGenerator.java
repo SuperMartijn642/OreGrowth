@@ -702,6 +702,34 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(3, "dimensionalshard")
             .itemDrop(1, 2, 0.6, "dimensionalshard");
 
+        // ----- Silent's Gems ----- //
+        String silentGems = "silentgems";
+        // Gem ores
+        for(String gem : new String[]{"ruby", "carnelian", "topaz", "citrine", "heliodor", "moldavite", "peridot", "turquoise", "kyanite", "sapphire", "iolite", "alexandrite", "ammolite", "rose_quartz", "garnet", "aquamarine", "tanzanite", "opal", "pearl"}){
+            this.modIntegration(silentGems, gem + "_ore", 4, 0.15, 0.15)
+                .baseBlock("deepslate_" + gem + "_ore").baseBlock("nether_" + gem + "_ore").baseBlock("end_" + gem + "_ore")
+                .itemDrop(4, gem)
+                .itemDrop(1, 3, 0.1, gem);
+        }
+        // Diamond ores
+        for(String gem : new String[]{"black_diamond", "white_diamond"}){
+            this.modIntegration(silentGems, gem + "_ore", 4, 0.1, 0.1)
+                .baseBlock("deepslate_" + gem + "_ore").baseBlock("nether_" + gem + "_ore").baseBlock("end_" + gem + "_ore")
+                .itemDrop(4, gem)
+                .itemDrop(1, 3, 0.1, gem);
+        }
+        // Silver ore
+        this.modIntegration(silentGems, "silver_ore", 4, 0.25, 0.25)
+            .baseBlock("deepslate_silver_ore")
+            .itemDrop(4, "raw_silver")
+            .itemDrop(1, 3, 0.1, "raw_silver");
+        // Chaos ore
+        this.modIntegration(silentGems, "chaos_ore", 4, 0.15, 0.15)
+            .baseBlock("deepslate_chaos_ore")
+            .itemDrop(4, "chaos_essence")
+            .itemDrop(4, 0.5, "chaos_essence")
+            .itemDrop(1, 3, 0.1, "chaos_essence");
+
         // ----- Spelunkery ----- //
         String spelunkery = "spelunkery";
         // Coal ore
