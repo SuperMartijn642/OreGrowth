@@ -1,7 +1,7 @@
-// 1.21.3	2026-12-22T15:54:15.4783116	Core Lib Generators
+// 1.21.3	2026-12-22T21:19:25.4048973	Core Lib Generators
 63bf9a5a382caac4d04873aa5e952809a52e4636 assets/minecraft/atlases/blocks.json
-92fb2bb95f593334388d5d2e01de425a3b8cc8e5 assets/oregrowth/blockstates/complete_ore_growth.json
-92fb2bb95f593334388d5d2e01de425a3b8cc8e5 assets/oregrowth/blockstates/ore_growth.json
+46eb6c7bdc2e4fb861dedad6a5782c589a93bdbc assets/oregrowth/blockstates/complete_ore_growth.json
+46eb6c7bdc2e4fb861dedad6a5782c589a93bdbc assets/oregrowth/blockstates/ore_growth.json
 b8f37a229312c8edae510feb0849ecd85ae13582 assets/oregrowth/lang/en_us.json
 e69dbb11eae6f7d09ec68dbefb9ef19180e566ca assets/oregrowth/models/item/complete_ore_growth.json
 26986736757daddecc687c5a3365314db4a7d7ad assets/oregrowth/models/item/ore_growth.json
