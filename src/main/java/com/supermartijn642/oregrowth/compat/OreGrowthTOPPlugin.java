@@ -5,6 +5,7 @@ import com.supermartijn642.core.registry.Registries;
 import com.supermartijn642.oregrowth.OreGrowth;
 import com.supermartijn642.oregrowth.OreGrowthClient;
 import com.supermartijn642.oregrowth.content.OreGrowthBlock;
+import com.supermartijn642.oregrowth.content.OreGrowthBlockBakedModel;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipe;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipeManager;
 import mcjty.theoneprobe.api.*;
@@ -111,7 +112,12 @@ public class OreGrowthTOPPlugin implements Function<ITheOneProbe,Void> {
 
         @Override
         public void render(GuiGraphics graphics, int x, int y){
-            OreGrowthClient.itemModel.withContext(this.base, () -> super.render(graphics, x, y));
+            // The block model may not be baked yet when another mod loads models dynamically
+            OreGrowthBlockBakedModel model = OreGrowthClient.itemModel;
+            if(model == null)
+                super.render(graphics, x, y);
+            else
+                model.withContext(this.base, () -> super.render(graphics, x, y));
         }
 
         @Override
