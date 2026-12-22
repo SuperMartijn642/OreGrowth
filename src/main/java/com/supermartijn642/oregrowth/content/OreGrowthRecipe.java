@@ -20,6 +20,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Function;
@@ -49,14 +51,16 @@ public class OreGrowthRecipe implements Recipe<Container> {
     private final int stages;
     private final double spawnChance, growthChance;
     private final List<OreGrowthDrop> drops;
+    private final @Nullable OreGrowthExperience experience;
     private List<RecipeViewerDrop> resolvedDrops; // Used to visualize drops in recipe viewer mods
 
-    private OreGrowthRecipe(List<Either<Block,TagKey<Block>>> bases, int stages, double spawnChance, double growthChance, List<OreGrowthDrop> drops){
+    private OreGrowthRecipe(List<Either<Block,TagKey<Block>>> bases, int stages, double spawnChance, double growthChance, List<OreGrowthDrop> drops, @Nullable OreGrowthExperience experience){
         this.bases = Collections.unmodifiableList(bases);
         this.stages = stages;
         this.spawnChance = spawnChance;
         this.growthChance = growthChance;
         this.drops = Collections.unmodifiableList(drops);
+        this.experience = experience;
     }
 
     public List<Block> bases(HolderLookup.RegistryLookup<Block> blockLookup){
@@ -96,6 +100,20 @@ public class OreGrowthRecipe implements Recipe<Container> {
                 context.getLevel().getServer().getLootData().getLootTable(drop.result.right()).getRandomItems(context, drops::add);
         }
         return drops;
+    }
+
+    public @Nullable OreGrowthExperience experience(){
+        return this.experience;
+    }
+
+    public int rollExperience(int stage, RandomSource random){
+        if(this.experience == null || this.experience.minStage > stage || this.experience.maxStage < stage)
+            return 0;
+        if(this.experience.chance < 1 && random.nextDouble() > this.experience.chance)
+            return 0;
+        if(this.experience.minAmount == this.experience.maxAmount)
+            return this.experience.minAmount;
+        return this.experience.minAmount + random.nextInt(this.experience.maxAmount - this.experience.minAmount + 1);
     }
 
     /**
@@ -181,6 +199,8 @@ public class OreGrowthRecipe implements Recipe<Container> {
         JsonArray dropsArray = new JsonArray(this.drops.size());
         this.drops.forEach(drop -> dropsArray.add(drop.toJson()));
         json.add("drops", dropsArray);
+        if(this.experience != null)
+            json.add("experience", this.experience.toJson());
         return json;
     }
 
@@ -265,7 +285,14 @@ public class OreGrowthRecipe implements Recipe<Container> {
                 drops.add(OreGrowthDrop.fromJson(el.getAsJsonObject()));
             }
         }
-        return new OreGrowthRecipe(new ArrayList<>(bases), stages, spawnChance, growthChance, drops);
+        // experience
+        OreGrowthExperience experience = null;
+        if(json.has("experience")){
+            if(!json.get("experience").isJsonObject())
+                throw new JsonParseException("Property 'experience' must be an object!");
+            experience = OreGrowthExperience.fromJson(json.getAsJsonObject("experience"), stages);
+        }
+        return new OreGrowthRecipe(new ArrayList<>(bases), stages, spawnChance, growthChance, drops, experience);
     }
 
     public record OreGrowthDrop(int minStage, int maxStage, double chance, Either<ItemStack,ResourceLocation> result) {
@@ -361,6 +388,94 @@ public class OreGrowthRecipe implements Recipe<Container> {
         }
     }
 
+    public record OreGrowthExperience(int minStage, int maxStage, double chance, int minAmount, int maxAmount) {
+
+        public JsonObject toJson(){
+            JsonObject json = new JsonObject();
+            if(this.minStage == this.maxStage)
+                json.addProperty("stage", this.minStage);
+            else{
+                json.addProperty("min_stage", this.minStage);
+                json.addProperty("max_stage", this.maxStage);
+            }
+            if(this.chance < 1)
+                json.addProperty("chance", this.chance);
+            if(this.minAmount == this.maxAmount)
+                json.addProperty("amount", this.minAmount);
+            else{
+                json.addProperty("min_amount", this.minAmount);
+                json.addProperty("max_amount", this.maxAmount);
+            }
+            return json;
+        }
+
+        public static OreGrowthExperience fromJson(JsonObject json, int stages){
+            // (min_stage && max_stage) || stage
+            if((!json.has("min_stage") || !json.has("max_stage")) && !json.has("stage"))
+                throw new JsonParseException("Experience must either have int properties 'min_stage' and 'max_stage', or have int property 'stage'!");
+            if((json.has("min_stage") || json.has("max_stage")) && json.has("stage"))
+                throw new JsonParseException("Experience must have int properties 'min_stage' and 'max_stage', or int property 'stage', not both!");
+            int minStage, maxStage;
+            if(json.has("stage")){
+                // stage
+                if(!json.get("stage").isJsonPrimitive() || !json.getAsJsonPrimitive("stage").isNumber())
+                    throw new JsonParseException("Experience property 'stage' must be an integer!");
+                minStage = maxStage = json.get("stage").getAsInt();
+                if(minStage < 1 || minStage > stages)
+                    throw new JsonParseException("Experience property 'stage' must be between 1 and " + stages + "!");
+            }else{
+                // min_stage
+                if(!json.get("min_stage").isJsonPrimitive() || !json.getAsJsonPrimitive("min_stage").isNumber())
+                    throw new JsonParseException("Experience property 'min_stage' must be an integer!");
+                minStage = json.get("min_stage").getAsInt();
+                if(minStage < 1 || minStage > stages)
+                    throw new JsonParseException("Experience property 'min_stage' must be between 1 and " + stages + "!");
+                // max_stage
+                if(!json.get("max_stage").isJsonPrimitive() || !json.getAsJsonPrimitive("max_stage").isNumber())
+                    throw new JsonParseException("Experience property 'max_stage' must be an integer!");
+                maxStage = json.get("max_stage").getAsInt();
+                if(maxStage < 1 || maxStage > stages)
+                    throw new JsonParseException("Experience property 'max_stage' must be between 1 and " + stages + "!");
+                if(minStage > maxStage)
+                    throw new JsonParseException("Experience property 'min_stage' must not be greater than 'max_stage'!");
+            }
+            // chance
+            if(json.has("chance") && (!json.get("chance").isJsonPrimitive() || !json.getAsJsonPrimitive("chance").isNumber()))
+                throw new JsonParseException("Experience property 'chance' must be a number!");
+            double chance = json.has("chance") ? json.get("chance").getAsDouble() : 1;
+            if(chance < 0 || chance > 1)
+                throw new JsonParseException("Experience property 'chance' must be between 0 and 1!");
+            // (min_amount && max_amount) || amount
+            if((!json.has("min_amount") || !json.has("max_amount")) && !json.has("amount"))
+                throw new JsonParseException("Experience must either have int properties 'min_amount' and 'max_amount', or have int property 'amount'!");
+            if((json.has("min_amount") || json.has("max_amount")) && json.has("amount"))
+                throw new JsonParseException("Experience must have int properties 'min_amount' and 'max_amount', or int property 'amount', not both!");
+            int minAmount, maxAmount;
+            if(json.has("amount")){
+                // amount
+                if(!json.get("amount").isJsonPrimitive() || !json.getAsJsonPrimitive("amount").isNumber())
+                    throw new JsonParseException("Experience property 'amount' must be an integer!");
+                minAmount = maxAmount = json.get("amount").getAsInt();
+                if(minAmount < 0)
+                    throw new JsonParseException("Experience property 'amount' must not be negative!");
+            }else{
+                // min_amount
+                if(!json.get("min_amount").isJsonPrimitive() || !json.getAsJsonPrimitive("min_amount").isNumber())
+                    throw new JsonParseException("Experience property 'min_amount' must be an integer!");
+                minAmount = json.get("min_amount").getAsInt();
+                if(minAmount < 0)
+                    throw new JsonParseException("Experience property 'min_amount' must not be negative!");
+                // max_amount
+                if(!json.get("max_amount").isJsonPrimitive() || !json.getAsJsonPrimitive("max_amount").isNumber())
+                    throw new JsonParseException("Experience property 'max_amount' must be an integer!");
+                maxAmount = json.get("max_amount").getAsInt();
+                if(minAmount > maxAmount)
+                    throw new JsonParseException("Experience property 'min_amount' must not be greater than 'max_amount'!");
+            }
+            return new OreGrowthExperience(minStage, maxStage, chance, minAmount, maxAmount);
+        }
+    }
+
     private static class Serializer implements RecipeSerializer<OreGrowthRecipe> {
 
         private static final Codec<OreGrowthRecipe> CODEC = CodecHelper.jsonSerializerToCodec(
@@ -412,6 +527,9 @@ public class OreGrowthRecipe implements Recipe<Container> {
                     result = Either.right(buffer.readResourceLocation());
                 drops.add(new OreGrowthDrop(minStage, maxStage, chance, result));
             }
+            OreGrowthExperience experience = null;
+            if(buffer.readBoolean())
+                experience = new OreGrowthExperience(buffer.readInt(), buffer.readInt(), buffer.readDouble(), buffer.readInt(), buffer.readInt());
             int resolvedDropCount = buffer.readInt();
             List<RecipeViewerDrop> resolvedDrops = new ArrayList<>(resolvedDropCount);
             for(int i = 0; i < resolvedDropCount; i++){
@@ -425,7 +543,7 @@ public class OreGrowthRecipe implements Recipe<Container> {
                     tooltip.add(buffer.readComponent());
                 resolvedDrops.add(new RecipeViewerDrop(minStage, maxStage, chance, result, tooltip));
             }
-            OreGrowthRecipe recipe = new OreGrowthRecipe(bases, stages, spawnChance, growthChance, drops);
+            OreGrowthRecipe recipe = new OreGrowthRecipe(bases, stages, spawnChance, growthChance, drops, experience);
             recipe.resolvedDrops = resolvedDrops;
             return recipe;
         }
@@ -448,6 +566,14 @@ public class OreGrowthRecipe implements Recipe<Container> {
                 buffer.writeBoolean(drop.result.isLeft());
                 drop.result.ifLeft(buffer::writeItem);
                 drop.result.ifRight(buffer::writeResourceLocation);
+            }
+            buffer.writeBoolean(recipe.experience != null);
+            if(recipe.experience != null){
+                buffer.writeInt(recipe.experience.minStage);
+                buffer.writeInt(recipe.experience.maxStage);
+                buffer.writeDouble(recipe.experience.chance);
+                buffer.writeInt(recipe.experience.minAmount);
+                buffer.writeInt(recipe.experience.maxAmount);
             }
             // Send the resolved drops as well
             //noinspection ConstantValue
