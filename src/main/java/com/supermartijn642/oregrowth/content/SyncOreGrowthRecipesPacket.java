@@ -32,8 +32,8 @@ public class SyncOreGrowthRecipesPacket implements BasePacket {
 
     @Override
     public void read(FriendlyByteBuf buffer){
-        int count = Math.min(buffer.readInt(), 256);
-        this.recipes = new ArrayList<>(count);
+        int count = buffer.readInt();
+        this.recipes = new ArrayList<>();
         for(int i = 0; i < count; i++)
             //noinspection deprecation
             this.recipes.add(OreGrowthRecipe.SERIALIZER.streamCodec().decode((RegistryFriendlyByteBuf)buffer));
