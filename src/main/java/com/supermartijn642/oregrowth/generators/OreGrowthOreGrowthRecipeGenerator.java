@@ -774,6 +774,12 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
 
         // ----- Thermal Foundation ----- //
         String thermalFoundation = "thermal";
+        // Apatite ore
+        this.modIntegration(thermalFoundation, "apatite_ore", 3, 0.15, 0.3)
+            .baseBlock("deepslate_apatite_ore")
+            .itemDrop(3, "apatite")
+            .itemDrop(3, 0.05, "apatite_dust")
+            .itemDrop(1, 2, 0.4, "apatite");
         // Niter ore
         this.modIntegration(thermalFoundation, "niter_ore", 2, 0.15, 0.2)
             .baseBlock("deepslate_niter_ore")
@@ -815,5 +821,15 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
             .itemDrop(3, "cinnabar")
             .itemDrop(3, 0.05, "cinnabar_dust")
             .itemDrop(1, 2, 0.4, "cinnabar");
+        // Ruby ore
+        this.modIntegration(thermalFoundation, "ruby_ore", 4, 0.1, 0.1)
+            .baseBlock("deepslate_ruby_ore")
+            .itemDrop(4, "ruby")
+            .itemDrop(1, 3, 0.1, "ruby");
+        // Sapphire ore
+        this.modIntegration(thermalFoundation, "sapphire_ore", 4, 0.15, 0.15)
+            .baseBlock("deepslate_sapphire_ore")
+            .itemDrop(4, "sapphire")
+            .itemDrop(1, 3, 0.1, "sapphire");
     }
 }
