@@ -46,7 +46,7 @@ public class OreGrowthBlockBakedModel implements BakedModel {
     private final Map<Block,Pair<TextureAtlasSprite,RenderMaterial>> blockMaterialCache = new HashMap<>();
     private final Map<Block,Pair<TextureAtlasSprite,RenderMaterial>> itemMaterialCache = new HashMap<>();
 
-    private Block baseBlockContext;
+    private final ThreadLocal<Block> baseBlockContext = new ThreadLocal<>();
 
     public OreGrowthBlockBakedModel(BakedModel original){
         this.original = original;
@@ -76,20 +76,24 @@ public class OreGrowthBlockBakedModel implements BakedModel {
     }
 
     public void withContext(Block baseBlock, Runnable runnable){
-        this.baseBlockContext = baseBlock;
-        runnable.run();
-        this.baseBlockContext = null;
+        this.baseBlockContext.set(baseBlock);
+        try{
+            runnable.run();
+        }finally{
+            this.baseBlockContext.set(null);
+        }
     }
 
     @Override
     public void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, Predicate<@Nullable Direction> cullTest){
         // Get the base block
         Block base;
-        if(this.baseBlockContext == null){
+        Block baseContext = this.baseBlockContext.get();
+        if(baseContext == null){
             BlockPos basePos = pos.relative(state.getValue(OreGrowthBlock.FACE));
             base = blockView.getBlockState(basePos).getBlock();
         }else
-            base = this.baseBlockContext;
+            base = baseContext;
 
         // Emit the quads
         this.emitQuads(base, this.blockMaterialCache, (model, output) -> {
@@ -102,7 +106,7 @@ public class OreGrowthBlockBakedModel implements BakedModel {
     @Override
     public void emitItemQuads(QuadEmitter emitter, Supplier<RandomSource> randomSupplier){
         // Get the base block
-        Block base = this.baseBlockContext;
+        Block base = this.baseBlockContext.get();
         if(base == null){
             this.mesh.outputTo(emitter);
             return;
