@@ -5,6 +5,7 @@ import com.supermartijn642.core.item.BaseBlockItem;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.item.ItemProperties;
 import com.supermartijn642.core.network.PacketChannel;
+import com.supermartijn642.core.network.PacketDirection;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.oregrowth.compat.OreGrowthTOPPlugin;
@@ -43,7 +44,7 @@ public class OreGrowth {
     }
 
     public OreGrowth(IEventBus eventBus){
-        CHANNEL.registerMessage(SyncOreGrowthRecipesPacket.class, SyncOreGrowthRecipesPacket::new, false);
+        CHANNEL.registerMessage(SyncOreGrowthRecipesPacket.class, SyncOreGrowthRecipesPacket::new, PacketDirection.SERVER_TO_CLIENT, false);
 
         OreGrowthConfig.init();
         register();
