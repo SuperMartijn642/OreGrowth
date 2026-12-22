@@ -40,7 +40,7 @@ public class OreGrowthRecipeManager {
 
     public List<OreGrowthRecipe> getAllRecipes(){
         this.cacheRecipes();
-        return Arrays.asList(this.recipesByBlock.values().toArray(OreGrowthRecipe[]::new));
+        return this.recipesByBlock.values().stream().distinct().toList();
     }
 
     private synchronized void cacheRecipes(){
