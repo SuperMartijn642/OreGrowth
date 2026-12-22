@@ -191,7 +191,6 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         String extremeReactors = "bigreactors";
         // Yellorite ore
         this.modIntegration(extremeReactors, "yellorite_ore", 4, 0.15, 0.2)
-            .baseBlock("deepslate_yellorite_ore")
             .itemDrop(4, "yellorium_nugget")
             .itemDrop(4, 0.2, "yellorium_nugget")
             .itemDrop(3, 0.8, "yellorium_nugget")
