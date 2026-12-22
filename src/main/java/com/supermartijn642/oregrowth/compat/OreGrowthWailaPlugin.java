@@ -4,6 +4,7 @@ import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.oregrowth.OreGrowth;
 import com.supermartijn642.oregrowth.OreGrowthClient;
 import com.supermartijn642.oregrowth.content.OreGrowthBlock;
+import com.supermartijn642.oregrowth.content.OreGrowthBlockBakedModel;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipe;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipeManager;
 import net.minecraft.ChatFormatting;
@@ -73,7 +74,12 @@ public class OreGrowthWailaPlugin implements IWailaPlugin {
                     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks){
                         currentIcon.setX(this.getX());
                         currentIcon.setY(this.getY());
-                        OreGrowthClient.itemModel.withContext(base, () -> currentIcon.render(guiGraphics, mouseX, mouseY, partialTicks));
+                        // The block model may not be baked yet when another mod loads models dynamically
+                        OreGrowthBlockBakedModel model = OreGrowthClient.itemModel;
+                        if(model == null)
+                            currentIcon.render(guiGraphics, mouseX, mouseY, partialTicks);
+                        else
+                            model.withContext(base, () -> currentIcon.render(guiGraphics, mouseX, mouseY, partialTicks));
                     }
 
                     @Override
