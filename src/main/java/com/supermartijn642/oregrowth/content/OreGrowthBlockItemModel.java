@@ -28,12 +28,14 @@ public class OreGrowthBlockItemModel implements ItemModel {
 
     private final RandomSource random = RandomSource.create();
 
+    private final ItemModel original;
     private final List<ItemTintSource> tints;
     private final Supplier<Vector3fc[]> extents;
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;
 
     public OreGrowthBlockItemModel(CuboidItemModelWrapper original){
+        this.original = original;
         this.tints = original.tints;
         this.extents = original.extents;
         this.properties = original.properties;
@@ -42,6 +44,13 @@ public class OreGrowthBlockItemModel implements ItemModel {
 
     @Override
     public void update(ItemStackRenderState renderState, ItemStack stack, ItemModelResolver modelResolver, ItemDisplayContext displayContext, @Nullable ClientLevel level, @Nullable ItemOwner owner, int k){
+        // The block model may not be baked yet when another mod loads models dynamically
+        OreGrowthBlockBakedModel model = OreGrowthClient.itemModel;
+        if(model == null){
+            this.original.update(renderState, stack, modelResolver, displayContext, level, owner, k);
+            return;
+        }
+
         renderState.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         if(stack.hasFoil()){
@@ -64,7 +73,7 @@ public class OreGrowthBlockItemModel implements ItemModel {
         this.properties.applyToLayer(layer, displayContext);
         List<BlockStateModelPart> parts = new ArrayList<>();
         this.random.setSeed(k);
-        OreGrowthClient.itemModel.collectParts(this.random, parts);
+        model.collectParts(this.random, parts);
         boolean animated = false;
         List<BakedQuad> quads = layer.prepareQuadList();
         for(BlockStateModelPart part : parts){
@@ -78,7 +87,7 @@ public class OreGrowthBlockItemModel implements ItemModel {
         }
         if(animated)
             renderState.setAnimated();
-        Block base = OreGrowthClient.itemModel.getItemBaseBlockContext();
+        Block base = model.getItemBaseBlockContext();
         if(base != null)
             renderState.appendModelIdentityElement(base);
     }
