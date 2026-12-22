@@ -181,11 +181,12 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         this.modIntegration(enderscape, "nebulite_ore", 3, 0.3, 0.3)
             .itemDrop(3, "nebulite_shards")
             .itemDrop(1, 2, 0.3, "nebulite_shards");
-        // Shadow quartz ore
-        this.modIntegration(enderscape, "shadow_quartz_ore", 4, 0.2, 0.3)
-            .itemDrop(4, "shadow_quartz")
-            .itemDrop(3, 0.4, "shadow_quartz")
-            .itemDrop(1, 2, 0.1, "shadow_quartz");
+        // Shadoline ore
+        this.modIntegration(enderscape, "shadoline_ore", 4, 0.2, 0.3)
+            .baseBlock("mirestone_shadoline_ore")
+            .itemDrop(4, "raw_shadoline")
+            .itemDrop(4, 0.1, "shadoline_nugget")
+            .itemDrop(1, 3, 0.1, "raw_shadoline");
 
         // ----- Extreme Reactors ----- //
         String extremeReactors = "bigreactors";
