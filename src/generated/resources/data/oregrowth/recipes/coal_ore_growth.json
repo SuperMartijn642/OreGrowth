@@ -32,6 +32,11 @@
           "count": 1
         }
       }
-    ]
+    ],
+    "experience": {
+      "stage": 4,
+      "chance": 0.1,
+      "amount": 1
+    }
   }
 }

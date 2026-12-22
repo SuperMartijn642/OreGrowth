@@ -185,6 +185,17 @@ public class OreGrowthBlock extends BaseBlock implements SimpleWaterloggedBlock 
     }
 
     @Override
+    public int getExpDrop(BlockState state, LevelReader level, RandomSource random, BlockPos pos, int fortuneLevel, int silkTouchLevel){
+        return silkTouchLevel > 0 ? 0 : this.rollExperience(state, level, pos, random);
+    }
+
+    private int rollExperience(BlockState state, LevelReader level, BlockPos pos, RandomSource random){
+        BlockState base = level.getBlockState(pos.relative(state.getValue(FACE)));
+        OreGrowthRecipe recipe = OreGrowthRecipeManager.get(false).getRecipeFor(base.getBlock());
+        return recipe == null ? 0 : recipe.rollExperience(state.getValue(STAGE), random);
+    }
+
+    @Override
     public boolean canHarvestBlock(BlockState state, BlockGetter level, BlockPos pos, Player player){
         pos = pos.relative(state.getValue(FACE));
         return level.getBlockState(pos).canHarvestBlock(level, pos, player);
