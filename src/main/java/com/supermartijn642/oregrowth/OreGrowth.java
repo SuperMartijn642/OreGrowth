@@ -12,12 +12,15 @@ import com.supermartijn642.oregrowth.content.OreGrowthDefaultRecipeCondition;
 import com.supermartijn642.oregrowth.content.OreGrowthRecipe;
 import com.supermartijn642.oregrowth.generators.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import java.util.function.Consumer;
 
@@ -45,6 +48,12 @@ public class OreGrowth {
         if(CommonUtils.getEnvironmentSide().isClient())
             OreGrowthClient.initializeClient();
         registerGenerators();
+
+        // Only players get experience from crystals, getExpDrop doesn't know who broke the block
+        NeoForge.EVENT_BUS.addListener((Consumer<BlockDropsEvent>)event -> {
+            if(isOreGrowthBlock(event.getState().getBlock()) && !(event.getBreaker() instanceof Player))
+                event.setDroppedExperience(0);
+        });
 
         // The One Probe integration
         if(CommonUtils.isModLoaded("theoneprobe"))
