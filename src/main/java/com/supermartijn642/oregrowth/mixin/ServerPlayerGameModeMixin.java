@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.CommonHooks;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -74,8 +75,11 @@ public class ServerPlayerGameModeMixin {
             if(!OreGrowth.isOreGrowthBlock(neighbor.getBlock()) || neighbor.getValue(OreGrowthBlock.FACE) != side.getOpposite())
                 continue;
             boolean crystalRemoved = this.removeBlock(neighborPos, canHarvest);
-            if(crystalRemoved && canHarvest)
+            if(crystalRemoved && canHarvest){
                 neighbor.getBlock().playerDestroy(this.level, this.player, neighborPos, neighbor, null, heldItem);
+                // NeoForge only drops experience for the mined block itself
+                CommonHooks.dropXpForBlock(neighbor, this.level, neighborPos, heldItem);
+            }
         }
     }
 }

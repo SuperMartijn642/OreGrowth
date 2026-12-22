@@ -100,16 +100,7 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
             int y = 29 - rows * 9 + i / columns * 18;
             List<Component> tooltips = new ArrayList<>(3);
             tooltips.add(TextComponents.empty().get());
-            Component minGrowth = TextComponents.number((int)Math.round((double)drop.minStage() / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
-            Component maxGrowth = TextComponents.number((int)Math.round((double)drop.maxStage() / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
-            if(drop.maxStage() > 1 || drop.maxStage() < recipe.stages()){
-                if(drop.minStage() == drop.maxStage())
-                    tooltips.add(TextComponents.translation("oregrowth.jei_category.growth", minGrowth).get());
-                else
-                    tooltips.add(TextComponents.translation("oregrowth.jei_category.growth.range", minGrowth, maxGrowth).get());
-            }
-            if(drop.chance() < 1)
-                tooltips.add(TextComponents.translation("oregrowth.jei_category.chance", TextComponents.number(drop.chance() * 100).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get()).get());
+            addStageTooltips(tooltips, recipe, drop.minStage(), drop.maxStage(), drop.chance());
             if(!drop.tooltip().isEmpty()){
                 tooltips.add(TextComponents.translation("oregrowth.jei_category.conditions").get());
                 tooltips.addAll(drop.tooltip());
@@ -151,6 +142,41 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
             });
     }
 
+    private static void addStageTooltips(List<Component> tooltips, OreGrowthRecipe recipe, int minStage, int maxStage, double chance){
+        Component minGrowth = TextComponents.number((int)Math.round((double)minStage / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
+        Component maxGrowth = TextComponents.number((int)Math.round((double)maxStage / recipe.stages() * 100)).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get();
+        if(maxStage > 1 || maxStage < recipe.stages()){
+            if(minStage == maxStage)
+                tooltips.add(TextComponents.translation("oregrowth.jei_category.growth", minGrowth).get());
+            else
+                tooltips.add(TextComponents.translation("oregrowth.jei_category.growth.range", minGrowth, maxGrowth).get());
+        }
+        if(chance < 1)
+            tooltips.add(TextComponents.translation("oregrowth.jei_category.chance", TextComponents.number(chance * 100).color(ChatFormatting.GOLD).string("%").color(ChatFormatting.GOLD).get()).get());
+    }
+
+    private static Component experienceText(OreGrowthRecipe.OreGrowthExperience experience){
+        return experience.minAmount() == experience.maxAmount() ?
+            TextComponents.translation("oregrowth.jei_category.experience", experience.minAmount()).get() :
+            TextComponents.translation("oregrowth.jei_category.experience.range", experience.minAmount(), experience.maxAmount()).get();
+    }
+
+    @Override
+    public List<Component> getTooltipStrings(OreGrowthRecipe recipe, IRecipeSlotsView slotsView, double mouseX, double mouseY){
+        OreGrowthRecipe.OreGrowthExperience experience = recipe.experience();
+        if(experience == null)
+            return List.of();
+        Font font = ClientUtils.getFontRenderer();
+        int width = font.width(experienceText(experience));
+        int x = (slotsView.getSlotViews(RecipeIngredientRole.OUTPUT).size() <= 1 ? 9 : 0) + 53 - width / 2;
+        if(mouseX >= x && mouseX < x + width && mouseY >= 38 && mouseY < 38 + font.lineHeight){
+            List<Component> tooltips = new ArrayList<>(2);
+            addStageTooltips(tooltips, recipe, experience.minStage(), experience.maxStage(), experience.chance());
+            return tooltips;
+        }
+        return List.of();
+    }
+
     @Override
     public void draw(OreGrowthRecipe recipe, IRecipeSlotsView slotsView, GuiGraphics guiGraphics, double mouseX, double mouseY){
         guiGraphics.pose().pushPose();
@@ -162,6 +188,13 @@ public class OreGrowthJEIRecipeCategory implements IRecipeCategory<OreGrowthReci
 
         // Pickaxe
         guiGraphics.renderFakeItem(Items.DIAMOND_PICKAXE.getDefaultInstance(), 43, 18);
+
+        // Experience
+        if(recipe.experience() != null){
+            Component experience = experienceText(recipe.experience());
+            Font font = ClientUtils.getFontRenderer();
+            guiGraphics.drawString(font, experience, 53 - font.width(experience) / 2, 38, 0xff808080, false);
+        }
 
         // Base block
         Block base = slotsView.findSlotByName("base")
