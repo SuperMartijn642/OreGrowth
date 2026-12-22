@@ -15,6 +15,7 @@ import com.supermartijn642.oregrowth.LootTableHelper;
 import com.supermartijn642.oregrowth.OreGrowth;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -508,19 +509,15 @@ public class OreGrowthRecipe implements Recipe<RecipeInput> {
 
         public static OreGrowthRecipe fromNetwork(RegistryFriendlyByteBuf buffer){
             int baseCount = buffer.readInt();
-            List<Either<Block,TagKey<Block>>> bases = new ArrayList<>(baseCount);
+            List<Either<Block,TagKey<Block>>> bases = new ArrayList<>();
+            List<Block> resolvedBases = new ArrayList<>();
             for(int i = 0; i < baseCount; i++){
-                boolean isBlock = buffer.readBoolean();
                 ResourceLocation baseIdentifier = buffer.readResourceLocation();
-                if(isBlock){
-                    if(!Registries.BLOCKS.hasIdentifier(baseIdentifier))
-                        throw new IllegalArgumentException("Unknown block '" + baseIdentifier + "'!");
-                    Block block = Registries.BLOCKS.getValue(baseIdentifier);
-                    if(block == Blocks.AIR || block == Blocks.CAVE_AIR || block == Blocks.VOID_AIR)
-                        throw new IllegalArgumentException("Got AIR block for identifier '" + baseIdentifier + "'!");
-                    bases.add(Either.left(block));
-                }else
-                    bases.add(Either.right(TagKey.create(net.minecraft.core.registries.Registries.BLOCK, baseIdentifier)));
+                if(!Registries.BLOCKS.hasIdentifier(baseIdentifier))
+                    throw new IllegalArgumentException("Unknown block '" + baseIdentifier + "'!");
+                Block block = Registries.BLOCKS.getValue(baseIdentifier);
+                bases.add(Either.left(block));
+                resolvedBases.add(block);
             }
             int stages = buffer.readInt();
             if(stages < 1 || stages > OreGrowthBlock.MAX_STAGES)
@@ -532,7 +529,7 @@ public class OreGrowthRecipe implements Recipe<RecipeInput> {
             if(growthChance <= 0 || growthChance > 1)
                 throw new IllegalArgumentException("Invalid growth chance: '" + growthChance + "'!");
             int dropCount = buffer.readInt();
-            List<OreGrowthDrop> drops = new ArrayList<>(dropCount);
+            List<OreGrowthDrop> drops = new ArrayList<>();
             for(int i = 0; i < dropCount; i++){
                 int minStage = buffer.readInt();
                 int maxStage = buffer.readInt();
@@ -548,29 +545,30 @@ public class OreGrowthRecipe implements Recipe<RecipeInput> {
             if(buffer.readBoolean())
                 experience = new OreGrowthExperience(buffer.readInt(), buffer.readInt(), buffer.readDouble(), buffer.readInt(), buffer.readInt());
             int resolvedDropCount = buffer.readInt();
-            List<RecipeViewerDrop> resolvedDrops = new ArrayList<>(resolvedDropCount);
+            List<RecipeViewerDrop> resolvedDrops = new ArrayList<>();
             for(int i = 0; i < resolvedDropCount; i++){
                 int minStage = buffer.readInt();
                 int maxStage = buffer.readInt();
                 double chance = buffer.readDouble();
                 ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
                 int tooltipCount = buffer.readInt();
-                List<Component> tooltip = new ArrayList<>(tooltipCount);
+                List<Component> tooltip = new ArrayList<>();
                 for(int j = 0; j < tooltipCount; j++)
                     tooltip.add(ComponentSerialization.STREAM_CODEC.decode(buffer));
                 resolvedDrops.add(new RecipeViewerDrop(minStage, maxStage, chance, result, tooltip));
             }
             OreGrowthRecipe recipe = new OreGrowthRecipe(bases, stages, spawnChance, growthChance, drops, experience);
+            recipe.resolvedBases = Collections.unmodifiableList(resolvedBases);
             recipe.resolvedDrops = resolvedDrops;
             return recipe;
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf buffer, OreGrowthRecipe recipe){
-            buffer.writeInt(recipe.bases.size());
-            for(Either<Block,TagKey<Block>> base : recipe.bases){
-                buffer.writeBoolean(base.isLeft());
-                buffer.writeResourceLocation(base.flatMap(Registries.BLOCKS::getIdentifier, TagKey::location));
-            }
+            // Send the resolved bases, since tags can't be resolved on the client
+            List<Block> bases = recipe.bases(BuiltInRegistries.BLOCK);
+            buffer.writeInt(bases.size());
+            for(Block base : bases)
+                buffer.writeResourceLocation(Registries.BLOCKS.getIdentifier(base));
             buffer.writeInt(recipe.stages);
             buffer.writeDouble(recipe.spawnChance);
             buffer.writeDouble(recipe.growthChance);
