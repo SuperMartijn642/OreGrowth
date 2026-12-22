@@ -758,7 +758,8 @@ public class OreGrowthOreGrowthRecipeGenerator extends OreGrowthRecipeGenerator 
         this.modIntegration(spelunkery, "andesite_gold_ore", 4, 0.2, 0.2)
             .baseBlock("diorite_gold_ore").baseBlock("granite_gold_ore").baseBlock("tuff_gold_ore")
             .itemDrop(4, Items.RAW_GOLD)
-            .itemDrop(4, 0.1, Items.GOLD_NUGGET);
+            .itemDrop(4, 0.1, Items.GOLD_NUGGET)
+            .itemDrop(1, 3, 0.1, Items.RAW_GOLD);
         // Redstone ore
         this.modIntegration(spelunkery, "minecraft:redstone_ore", 4, 0.3, 0.3)
             .baseBlock("minecraft:deepslate_redstone_ore").baseBlock("andesite_redstone_ore").baseBlock("diorite_redstone_ore").baseBlock("granite_redstone_ore").baseBlock("tuff_redstone_ore").baseBlock("calcite_redstone_ore")
