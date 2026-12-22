@@ -1,0 +1,42 @@
+{
+  "type": "supermartijn642corelib:conditional",
+  "conditions": [
+    {
+      "type": "oregrowth:default_recipes"
+    },
+    {
+      "type": "supermartijn642corelib:mod_loaded",
+      "modid": "silentgems"
+    }
+  ],
+  "recipe": {
+    "type": "oregrowth:ore_growth",
+    "base": [
+      "silentgems:opal_ore",
+      "silentgems:deepslate_opal_ore",
+      "silentgems:nether_opal_ore",
+      "silentgems:end_opal_ore"
+    ],
+    "stages": 4,
+    "spawn_chance": 0.15,
+    "growth_chance": 0.15,
+    "drops": [
+      {
+        "stage": 4,
+        "item": {
+          "id": "silentgems:opal",
+          "count": 1
+        }
+      },
+      {
+        "min_stage": 1,
+        "max_stage": 3,
+        "chance": 0.1,
+        "item": {
+          "id": "silentgems:opal",
+          "count": 1
+        }
+      }
+    ]
+  }
+}
