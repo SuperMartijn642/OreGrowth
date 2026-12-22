@@ -38,7 +38,7 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
     private static final Direction[] MODEL_DIRECTIONS = {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, null};
 
     private final BlockStateModel original;
-    private Mesh mesh;
+    private volatile Mesh mesh;
     private TextureAtlasSprite[] meshSprites;
     private final Map<Block,MaterialEntry> blockMaterialCache = new HashMap<>();
     private final Map<Block,MaterialEntry> itemMaterialCache = new HashMap<>();
@@ -52,34 +52,38 @@ public class OreGrowthBlockBakedModel implements BlockStateModel {
     private void createMesh(){
         if(this.mesh != null)
             return;
-        // Create a mesh from the original model's quads
-        Renderer renderer = Renderer.get();
-        MutableMesh mesh = renderer.mutableMesh();
-        QuadEmitter emitter = mesh.emitter();
-        RandomSource random = RandomSource.create();
-        List<TextureAtlasSprite> sprites = new ArrayList<>();
-        SpriteFinder spriteFinder = ClientUtils.getMinecraft().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).spriteFinder();
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        this.original.collectParts(random, parts);
-        for(BlockStateModelPart part : parts){
-            for(Direction cullFace : MODEL_DIRECTIONS){
-                List<BakedQuad> quads = part.getQuads(cullFace);
-                for(BakedQuad quad : quads){
-                    emitter.fromBakedQuad(quad);
-                    emitter.cullFace(cullFace);
-                    TextureAtlasSprite sprite = spriteFinder.find(emitter);
-                    int spriteIndex = sprites.indexOf(sprite);
-                    if(spriteIndex == -1){
-                        spriteIndex = sprites.size();
-                        sprites.add(sprite);
+        synchronized(this){
+            if(this.mesh != null)
+                return;
+            // Create a mesh from the original model's quads
+            Renderer renderer = Renderer.get();
+            MutableMesh mesh = renderer.mutableMesh();
+            QuadEmitter emitter = mesh.emitter();
+            RandomSource random = RandomSource.create();
+            List<TextureAtlasSprite> sprites = new ArrayList<>();
+            SpriteFinder spriteFinder = ClientUtils.getMinecraft().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).spriteFinder();
+            List<BlockStateModelPart> parts = new ArrayList<>();
+            this.original.collectParts(random, parts);
+            for(BlockStateModelPart part : parts){
+                for(Direction cullFace : MODEL_DIRECTIONS){
+                    List<BakedQuad> quads = part.getQuads(cullFace);
+                    for(BakedQuad quad : quads){
+                        emitter.fromBakedQuad(quad);
+                        emitter.cullFace(cullFace);
+                        TextureAtlasSprite sprite = spriteFinder.find(emitter);
+                        int spriteIndex = sprites.indexOf(sprite);
+                        if(spriteIndex == -1){
+                            spriteIndex = sprites.size();
+                            sprites.add(sprite);
+                        }
+                        emitter.tag(spriteIndex);
+                        emitter.emit();
                     }
-                    emitter.tag(spriteIndex);
-                    emitter.emit();
                 }
             }
+            this.meshSprites = sprites.toArray(TextureAtlasSprite[]::new);
+            this.mesh = mesh.immutableCopy();
         }
-        this.mesh = mesh.immutableCopy();
-        this.meshSprites = sprites.toArray(TextureAtlasSprite[]::new);
     }
 
     public void withContext(Block baseBlock, Runnable runnable){
